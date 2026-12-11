@@ -18,7 +18,7 @@ from knowit_portal.identity import (
     Role,
     identify_employee,
 )
-from knowit_portal.scoping import FoundryScoping
+from knowit_portal.scoping import FoundryPromptAgent
 
 logger = logging.getLogger(__name__)
 bearer = HTTPBearer(auto_error=False)
@@ -90,5 +90,7 @@ def create_app(
 
 def app_from_environment() -> FastAPI:
     settings = EntraSettings.from_env()
-    scoping = FoundryScoping.from_env() if "FOUNDRY_ENDPOINT" in os.environ else None
+    scoping = (
+        FoundryPromptAgent.from_env() if "FOUNDRY_AGENT_NAME" in os.environ else None
+    )
     return create_app(settings, clarify=scoping.clarify if scoping else None)
