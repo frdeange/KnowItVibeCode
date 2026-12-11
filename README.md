@@ -26,4 +26,12 @@ The [issue tracker](https://github.com/frdeange/KnowItVibeCode/issues) is the ac
 
 No Azure resources are deployed by this repository. A test Foundry model is used only for the local scope-chat proof of concept; its suitability as a shared pilot dependency is unapproved. No GitHub ruleset is active merely because workflow files exist.
 
+## Project CI
+
+[Project CI](.github/workflows/project-ci.yml) validates the starter profile and runs portal lint, types, tests and builds on pull requests and pushes to `main`. It is separate from the independent gate planned for generated application repositories.
+
+The portal jobs require the GitHub Actions repository variables `CI_PYPI_INDEX_URL` and `CI_NPM_REGISTRY`. Use approved, credential-free HTTPS proxies that are reachable from GitHub-hosted runners and safe to disclose in a public repository. If no such proxy is available, the portal jobs report a configuration failure; they do not fall back to another package source. Keep private mirror URLs, credentials, Azure identities and deployment environments out of pull request CI. Do not attach this public PR workflow to a runner with access to private systems.
+
+After confirming the checks run on GitHub, a repository administrator can require the appropriate jobs on `main`. This does not activate the organization-owned gate for generated applications.
+
 This repository is public. The local source video and environment files are excluded from Git. Do not commit access codes, tokens, credentials, private customer data, deployment-specific configuration or generated application contents.

@@ -1,0 +1,95 @@
+name: Project CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    name: Platform profile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate the starter against the profile
+        run: python3 platform/check_profile.py templates/internal-web
+      - name: Run platform tests
+        run: python3 -m unittest discover -s platform/tests -v
+
+  backend:
+    name: Portal backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Require an approved Python package proxy
+        env:
+          PIP_PROXY_URL: ${{ vars.CI_PYPI_INDEX_URL }}
+        run: |
+          if [[ "$PIP_PROXY_URL" != https://* ]]; then
+            echo "::error::Set CI_PYPI_INDEX_URL to an approved, public-runner-compatible HTTPS package proxy."
+            exit 1
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version-file: portal/.python-version
+      - name: Install hash-locked dependencies
+        working-directory: portal
+        env:
+          PIP_PROXY_URL: ${{ vars.CI_PYPI_INDEX_URL }}
+        run: python -m pip --isolated install --disable-pip-version-check --require-hashes --index-url "$PIP_PROXY_URL" -r requirements.lock
+      - name: Check formatting, types, and tests
+        working-directory: portal
+        run: |
+          python -m ruff check .
+          python -m ruff format --check .
+          python -m mypy --strict knowit_portal tests
+          python -m pytest
+
+  frontend:
+    name: Portal frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Require an approved npm package proxy
+        env:
+          NPM_PROXY_URL: ${{ vars.CI_NPM_REGISTRY }}
+        run: |
+          if [[ "$NPM_PROXY_URL" != https://* ]]; then
+            echo "::error::Set CI_NPM_REGISTRY to an approved, public-runner-compatible HTTPS package proxy."
+            exit 1
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: portal/frontend/package.json
+          package-manager-cache: false
+      - name: Install pinned npm and locked dependencies
+        working-directory: portal/frontend
+        env:
+          npm_config_registry: ${{ vars.CI_NPM_REGISTRY }}
+        run: |
+          npm_version=$(node -p "require('./package.json').engines.npm")
+          if [[ ! "$npm_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::engines.npm must pin an exact npm version."
+            exit 1
+          fi
+          npm install --global "npm@$npm_version" --ignore-scripts --no-audit --no-fund
+          npm ci --engine-strict --no-audit --no-fund
+      - name: Lint, test, and build
+        working-directory: portal/frontend
+        run: |
+          npm run lint
+          npm test
+          npm run build
+          npm run build:demo -- --outDir dist/demo
