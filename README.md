@@ -13,8 +13,8 @@ Generated MVP repositories are intended to be **public**. Only publish explicitl
 - [Azure infrastructure and secure shared-resource contract](docs/azure-infrastructure.md)
 - [Roadmap and implementation status](docs/roadmap.md)
 - [How to run the portal and local chat](apps/portal/README.md)
-- [Approved application starter and checks](templates/internal-web/README.md)
-- [Platform-owned GitHub gate](platform/github/README.md)
+- [Application starter and checks](https://github.com/frdeange/KnowItVibeCode-Platform/tree/06013a73cc6c3d47840641a67cba01c19386f93c/templates/internal-web)
+- [Platform-owned GitHub gate design](https://github.com/frdeange/KnowItVibeCode-Platform/blob/06013a73cc6c3d47840641a67cba01c19386f93c/platform/github/README.md)
 - [Cube pilot acceptance criteria](platform/cube-demo.md)
 
 The [issue tracker](https://github.com/frdeange/KnowItVibeCode/issues) is the actionable backlog; this documentation records product intent and architecture decisions. Project content is English.
@@ -22,7 +22,7 @@ The [issue tracker](https://github.com/frdeange/KnowItVibeCode/issues) is the ac
 ## Repository boundaries
 
 - `apps/portal/`: Build Studio's frontend and API, including the scope chat. This is the authoring product, not code that gets copied into generated apps.
-- `templates/` and `platform/`: transitional snapshots of the starter, profile and draft checks. The [central platform repository](https://github.com/frdeange/KnowItVibeCode-Platform) is the intended source for future baseline changes. The current project CI still tests these local copies until its migration is complete.
+- `platform/`: pilot acceptance criteria. The starter, profile and draft GitHub gate are maintained in the [central platform repository](https://github.com/frdeange/KnowItVibeCode-Platform), not in the portal repository.
 - `docs/`: product, architecture, infrastructure and delivery roadmap.
 
 No Azure resources are deployed by this repository. A test Foundry model is used only for the local scope-chat proof of concept; its suitability as a shared pilot dependency is unapproved. No GitHub ruleset is active merely because workflow files exist.
@@ -30,6 +30,8 @@ No Azure resources are deployed by this repository. A test Foundry model is used
 ## Project CI
 
 [Project CI](.github/workflows/project-ci.yml) validates the starter profile and runs portal lint, types, tests and builds on pull requests and pushes to `main`. It is separate from the independent gate planned for generated application repositories.
+
+The platform job checks out an immutable commit of the central repository with read-only permissions. Review and update that pin when adopting a new baseline. This verifies the selected baseline; it does not initialize generated repositories or enforce their merge rules.
 
 The portal jobs require the GitHub Actions repository variables `CI_PYPI_INDEX_URL` and `CI_NPM_REGISTRY`. Use approved, credential-free HTTPS proxies that are reachable from GitHub-hosted runners and safe to disclose in a public repository. If no such proxy is available, the portal jobs report a configuration failure; they do not fall back to another package source. Keep private mirror URLs, credentials, Azure identities and deployment environments out of pull request CI. Do not attach this public PR workflow to a runner with access to private systems.
 

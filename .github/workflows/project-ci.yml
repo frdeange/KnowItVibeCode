@@ -16,6 +16,8 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          repository: frdeange/KnowItVibeCode-Platform
+          ref: 06013a73cc6c3d47840641a67cba01c19386f93c
           persist-credentials: false
       - name: Validate the starter against the profile
         run: python3 platform/check_profile.py templates/internal-web
