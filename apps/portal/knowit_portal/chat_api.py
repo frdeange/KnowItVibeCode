@@ -8,6 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from knowit_portal.scoping import (
+    FoundryPromptAgent,
     FoundryScoping,
     ScopeReply,
     ScopeRequest,
@@ -53,7 +54,10 @@ def local_chat_from_environment() -> FastAPI:
         raise ValueError(
             "Set KNOWIT_LOCAL_CHAT_CODE to a high-entropy ASCII development code."
         )
-    clarify = FoundryScoping.from_env(local=True).clarify
+    if "FOUNDRY_AGENT_NAME" in os.environ:
+        clarify = FoundryPromptAgent.from_env(local=True).clarify
+    else:
+        clarify = FoundryScoping.from_env(local=True).clarify
     app = FastAPI(title="KnowIt Build Studio (local chat)")
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
 

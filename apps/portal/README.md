@@ -1,19 +1,36 @@
 # KnowIt Build Studio portal
 
-This directory contains Build Studio's authoring frontend and API. It is not a starter for generated applications; those live under [`templates/`](../../templates/) and build independently of the portal. The portal's primary workflow is a multi-turn challenge conversation. An Azure Foundry model asks clarifying questions and produces a proposed brief, with no tool access. It does not create projects, search the organization, save conversations, enforce employee quotas or start builds or deployments.
+This directory contains Build Studio's authoring frontend and API. It is not a starter for generated applications; those live in the central platform repository and build independently of the portal. The portal's primary workflow is a multi-turn challenge conversation with a versioned Microsoft Foundry Prompt Agent. The agent asks clarifying questions and returns a proposed brief, with no tools or access to organizational data. The portal does not create projects, search the organization, save conversations, enforce employee quotas or start builds or deployments.
+
+## Provision the challenge intake agent
+
+The authenticated portal uses a persisted Prompt Agent in the dedicated USPO Foundry project. Its definition and structured brief schema are kept in `knowit_portal/scoping.py`; it has no tools and cannot create repositories or access the generated-app environment. Foundry authentication uses Microsoft Entra only.
+
+For a one-time create or an intentional version update, configure these variables in the backend shell:
+
+| Variable | Value |
+|---|---|
+| `FOUNDRY_PROJECT_ENDPOINT` | USPO project endpoint, mapped from `FOUNDRY_USPO_PROJECT_ENDPOINT` in the local `.env` |
+| `FOUNDRY_MODEL` | USPO model deployment name, mapped from `FOUNDRY_USPO_DEPLOYMENT_NAME` |
+| `FOUNDRY_SUBSCRIPTION_ID` | The explicit Azure subscription GUID |
+| `FOUNDRY_AGENT_NAME` | `knowit-challenge-intake` |
+
+From this directory, run `python -m knowit_portal.provision_foundry_agent` using the Azure CLI identity. It creates the agent only if the name is unused; it never silently overwrites an existing agent. To publish an intentional instruction change as a new immutable version, pass `--update`. The CLI identity needs permission to create agent versions in the selected project.
 
 ## Run a live local conversation
 
-Use an authorized Azure Foundry Azure OpenAI deployment that supports Chat Completions, structured outputs and `reasoning_effort: minimal` (the pilot uses GPT-5). The CLI user must be authorized to call that deployment. Configure the following environment variables in the backend shell:
+The local chat harness prefers the Prompt Agent when `FOUNDRY_AGENT_NAME` is configured. It sends the current transcript to the agent's Responses endpoint with storage disabled. For the legacy direct-model experiment only, it can instead use an Azure Foundry Azure OpenAI deployment that supports Chat Completions, structured outputs and `reasoning_effort: minimal`. Configure the relevant environment variables in the backend shell:
 
 | Variable | Value |
 |---|---|
 | `FOUNDRY_SUBSCRIPTION_ID` | Subscription GUID used for the local Azure CLI identity |
-| `FOUNDRY_ENDPOINT` | Foundry account HTTPS root URL, without `/openai` or a project path |
-| `FOUNDRY_MODEL` | Azure deployment name |
+| `FOUNDRY_PROJECT_ENDPOINT` | Foundry project endpoint used with `FOUNDRY_AGENT_NAME` |
+| `FOUNDRY_AGENT_NAME` | Prompt Agent name, `knowit-challenge-intake` |
+| `FOUNDRY_ENDPOINT` | Legacy Foundry account HTTPS root URL, without `/openai` or a project path |
+| `FOUNDRY_MODEL` | Model deployment name (legacy direct-model path or agent provisioning) |
 | `KNOWIT_LOCAL_CHAT_CODE` | Fresh random code generated locally (at least 32 characters). Never commit it, put it in a URL, or share it outside the test. |
 
-Foundry authentication is Microsoft Entra only: Azure CLI for the local harness, managed identity in Azure. If a local resource inventory lists a project endpoint and an OpenAI endpoint, use the **account root of the OpenAI endpoint** for `FOUNDRY_ENDPOINT` (remove a trailing `/openai` or `/openai/v1`); the adapter appends its own API path. Use the deployment name from the same account for `FOUNDRY_MODEL`. The portal reads its process environment; it does not load a repository-root `.env` automatically.
+Foundry authentication is Microsoft Entra only: Azure CLI for the local harness, managed identity in Azure. For the legacy direct-model path, use the account root of the OpenAI endpoint and its matching deployment name. The portal reads its process environment; it does not load a repository-root `.env` automatically.
 
 With the Python environment installed as described below, start the **separate local-only** backend from `apps/portal`:
 
@@ -46,7 +63,7 @@ Use two single-tenant app registrations in the authorized pilot directory:
 
 1. Register the **portal API** and set its requested access token version to `2`. Use `api://<api-client-guid>` as the Application ID URI and expose the delegated `access_as_user` scope. Define the `Creator`, `Reviewer`, and `PlatformOwner` app role values for users and assign those roles to authorized pilot users or groups.
 2. Register the **browser portal** as a separate SPA client. Grant it delegated permission to the API's `access_as_user` scope and use authorization code flow with PKCE. For local testing, register the exact loopback SPA redirect `http://127.0.0.1:4173/redirect.html` and the post-logout return URI `http://127.0.0.1:4173/`. Entra may require adding HTTP loopback redirects for `127.0.0.1` through the app registration manifest. Serve the redirect bridge without a `Cross-Origin-Opener-Policy` header.
-3. Configure the API with the tenant GUID, the API's application (client) GUID, and the SPA's application (client) GUID. No client secret is needed by this verifier.
+3. Configure the API with the tenant GUID, the API's application (client) GUID, and the SPA's application (client) GUID. No client secret is needed by this verifier. In Azure, configure `FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_AGENT_NAME`, and `FOUNDRY_MANAGED_IDENTITY_CLIENT_ID` as applicable. Grant the portal's managed identity `Foundry Agent Consumer` at the agent or project scope. The Foundry project's own managed identity needs `Foundry User` on the account for model access; verify that assignment if agent inference fails. No role assignments are changed by the provisioning script. The authenticated portal fails closed with `503` if the Prompt Agent is not configured; it does not switch to the legacy direct-model path.
 4. Copy `frontend/.env.example` to `frontend/.env.local` and set the matching `VITE_ENTRA_TENANT_ID`, `VITE_ENTRA_API_CLIENT_ID`, and `VITE_ENTRA_PORTAL_CLIENT_ID`. These are public client identifiers, not credentials. Run `npm run dev` from `apps/portal/frontend`. Vite proxies `/api` to the loopback identity API on port `8001`. A deployed portal must serve `redirect.html` and route `/api` to the identity API on the same HTTPS origin.
 
 The client sends its **API access token**, not an ID token, as `Authorization: Bearer …`. The API validates the signature using the tenant's signing keys and requires the expected issuer, audience, tenant, SPA client, scope and at least one approved role. It identifies the employee by `(tenant_id, object_id)`, not by name or email. Missing or invalid tokens receive `401`, valid but unauthorized tokens receive `403`, and signing-key lookup failures receive `503`.
