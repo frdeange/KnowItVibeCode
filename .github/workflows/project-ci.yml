@@ -40,14 +40,14 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
-          python-version-file: portal/.python-version
+          python-version-file: apps/portal/.python-version
       - name: Install hash-locked dependencies
-        working-directory: portal
+        working-directory: apps/portal
         env:
           PIP_PROXY_URL: ${{ vars.CI_PYPI_INDEX_URL }}
         run: python -m pip --isolated install --disable-pip-version-check --require-hashes --index-url "$PIP_PROXY_URL" -r requirements.lock
       - name: Check formatting, types, and tests
-        working-directory: portal
+        working-directory: apps/portal
         run: |
           python -m ruff check .
           python -m ruff format --check .
@@ -72,10 +72,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version-file: portal/frontend/package.json
+          node-version-file: apps/portal/frontend/package.json
           package-manager-cache: false
       - name: Install pinned npm and locked dependencies
-        working-directory: portal/frontend
+        working-directory: apps/portal/frontend
         env:
           npm_config_registry: ${{ vars.CI_NPM_REGISTRY }}
         run: |
@@ -87,7 +87,7 @@ jobs:
           npm install --global "npm@$npm_version" --ignore-scripts --no-audit --no-fund
           npm ci --engine-strict --no-audit --no-fund
       - name: Lint, test, and build
-        working-directory: portal/frontend
+        working-directory: apps/portal/frontend
         run: |
           npm run lint
           npm test

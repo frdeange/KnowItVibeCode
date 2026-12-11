@@ -1,6 +1,6 @@
 # KnowIt Build Studio portal
 
-The English portal frontend is separate from the generated application template. Its primary workflow is a multi-turn challenge conversation. An Azure Foundry model asks clarifying questions and produces a proposed brief, with no tool access. It does not create projects, search the organization, save conversations, enforce employee quotas or start builds or deployments.
+This directory contains Build Studio's authoring frontend and API. It is not a starter for generated applications; those live under [`templates/`](../../templates/) and build independently of the portal. The portal's primary workflow is a multi-turn challenge conversation. An Azure Foundry model asks clarifying questions and produces a proposed brief, with no tool access. It does not create projects, search the organization, save conversations, enforce employee quotas or start builds or deployments.
 
 ## Run a live local conversation
 
@@ -13,17 +13,17 @@ Use an authorized Azure Foundry Azure OpenAI deployment that supports Chat Compl
 | `FOUNDRY_MODEL` | Azure deployment name |
 | `KNOWIT_LOCAL_CHAT_CODE` | Fresh random code generated locally (at least 32 characters). Never commit it, put it in a URL, or share it outside the test. |
 
-With the Python environment installed as described below, start the **separate local-only** backend from `portal`:
+With the Python environment installed as described below, start the **separate local-only** backend from `apps/portal`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn knowit_portal.chat_api:local_chat_from_environment --factory --host 127.0.0.1 --port 8001 --no-proxy-headers
 ```
 
-In another shell run `npm ci` and `npm run dev:chat` from `portal/frontend`, then open [the live local chat](http://127.0.0.1:4176/) and enter the local code. Use fictional data only. This mode really calls Azure Foundry using the scoped Azure CLI identity. It is not an Entra sign-in. Do not bind it to a network interface, put it behind an external proxy, or deploy it. Normal employee traffic must use the authenticated portal.
+In another shell run `npm ci` and `npm run dev:chat` from `apps/portal/frontend`, then open [the live local chat](http://127.0.0.1:4176/) and enter the local code. Use fictional data only. This mode really calls Azure Foundry using the scoped Azure CLI identity. It is not an Entra sign-in. Do not bind it to a network interface, put it behind an external proxy, or deploy it. Normal employee traffic must use the authenticated portal.
 
 ## Run the earlier offline workflow prototype
 
-From `portal/frontend`, with Node.js 24.23.0, npm 11.21.3, and npm configured to use the approved corporate package proxy:
+From `apps/portal/frontend`, with Node.js 24.23.0, npm 11.21.3, and npm configured to use the approved corporate package proxy:
 
 ```powershell
 npm ci
@@ -45,7 +45,7 @@ Use two single-tenant app registrations in the authorized pilot directory:
 1. Register the **portal API** and set its requested access token version to `2`. Use `api://<api-client-guid>` as the Application ID URI and expose the delegated `access_as_user` scope. Define the `Creator`, `Reviewer`, and `PlatformOwner` app role values for users and assign those roles to authorized pilot users or groups.
 2. Register the **browser portal** as a separate SPA client. Grant it delegated permission to the API's `access_as_user` scope and use authorization code flow with PKCE. For local testing, register the exact loopback SPA redirect `http://127.0.0.1:4173/redirect.html` and the post-logout return URI `http://127.0.0.1:4173/`. Entra may require adding HTTP loopback redirects for `127.0.0.1` through the app registration manifest. Serve the redirect bridge without a `Cross-Origin-Opener-Policy` header.
 3. Configure the API with the tenant GUID, the API's application (client) GUID, and the SPA's application (client) GUID. No client secret is needed by this verifier.
-4. Copy `frontend/.env.example` to `frontend/.env.local` and set the matching `VITE_ENTRA_TENANT_ID`, `VITE_ENTRA_API_CLIENT_ID`, and `VITE_ENTRA_PORTAL_CLIENT_ID`. These are public client identifiers, not credentials. Run `npm run dev` from `portal/frontend`. Vite proxies `/api` to the loopback identity API on port `8001`. A deployed portal must serve `redirect.html` and route `/api` to the identity API on the same HTTPS origin.
+4. Copy `frontend/.env.example` to `frontend/.env.local` and set the matching `VITE_ENTRA_TENANT_ID`, `VITE_ENTRA_API_CLIENT_ID`, and `VITE_ENTRA_PORTAL_CLIENT_ID`. These are public client identifiers, not credentials. Run `npm run dev` from `apps/portal/frontend`. Vite proxies `/api` to the loopback identity API on port `8001`. A deployed portal must serve `redirect.html` and route `/api` to the identity API on the same HTTPS origin.
 
 The client sends its **API access token**, not an ID token, as `Authorization: Bearer …`. The API validates the signature using the tenant's signing keys and requires the expected issuer, audience, tenant, SPA client, scope and at least one approved role. It identifies the employee by `(tenant_id, object_id)`, not by name or email. Missing or invalid tokens receive `401`, valid but unauthorized tokens receive `403`, and signing-key lookup failures receive `503`.
 

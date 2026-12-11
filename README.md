@@ -10,7 +10,7 @@ An enterprise-governed application creation portal: an employee describes a work
 - [Architecture and delivery boundaries](docs/architecture.md)
 - [Azure infrastructure and secure shared-resource contract](docs/azure-infrastructure.md)
 - [Roadmap and implementation status](docs/roadmap.md)
-- [How to run the portal and local chat](portal/README.md)
+- [How to run the portal and local chat](apps/portal/README.md)
 - [Approved application starter and checks](templates/internal-web/README.md)
 - [Platform-owned GitHub gate](platform/github/README.md)
 - [Cube pilot acceptance criteria](platform/cube-demo.md)
@@ -19,9 +19,9 @@ The [issue tracker](https://github.com/frdeange/KnowItVibeCode/issues) is the ac
 
 ## Repository boundaries
 
-- `portal/`: portal frontend and API; the Foundry scope chat is separate from the planned development executor.
-- `templates/internal-web/`: versioned application starter and developer checks.
-- `platform/`: engineering profile, policy validator and proposed independently owned GitHub workflow.
+- `apps/portal/`: Build Studio's frontend and API, including the scope chat. This is the authoring product, not code that gets copied into generated apps.
+- `templates/`: standalone starters for generated apps. [`internal-web/`](templates/internal-web/) is the first approved starter. Each starter has its own dependencies, build and checks; its stack does not have to match the portal's.
+- `platform/`: engineering profiles, policy validation and the proposed independently owned GitHub workflow.
 - `docs/`: product, architecture, infrastructure and delivery roadmap.
 
 No Azure resources are deployed by this repository. A test Foundry model is used only for the local scope-chat proof of concept; its suitability as a shared pilot dependency is unapproved. No GitHub ruleset is active merely because workflow files exist.

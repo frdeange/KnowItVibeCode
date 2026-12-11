@@ -45,7 +45,9 @@ flowchart LR
 
 ## Stack contract
 
-`internal-web@1` is defined in [the platform profile](../platform/internal-web.json) and enforced by [the validator](../platform/check_profile.py). The starter pins Python 3.13.18, FastAPI 0.165.1, React 19.2.9, TypeScript 6.0.3, Node 24.23.0 and associated locks. A 3D library needs separate approval. PostgreSQL 17 and SQLAlchemy/Psycopg/Alembic are proposed for portal persistence, not yet implemented. Container Apps, ACR, Bicep and GitHub Actions are the intended delivery platform, subject to security and cost validation.
+`internal-web@1` governs repositories created from the [internal web starter](../templates/internal-web/), not the [Build Studio portal](../apps/portal/). The portal is the authoring product and has its own dependency and build configuration. Generated applications do not import or deploy portal code; their selected starter and approved platform profile define their stack and checks.
+
+The [platform profile](../platform/internal-web.json) and [validator](../platform/check_profile.py) enforce approved runtimes, dependency lines and package sources. The starter currently pins Python 3.13.18, FastAPI 0.165.1, React 19.2.9, TypeScript 6.0.3, Node 24.23.0 and associated locks. A 3D library needs separate approval. PostgreSQL 17 and SQLAlchemy/Psycopg/Alembic are proposed for portal persistence, not yet implemented. Container Apps, ACR, Bicep and GitHub Actions are the intended delivery platform, subject to security and cost validation.
 
 ## Security and operations
 
