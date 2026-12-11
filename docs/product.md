@@ -38,10 +38,10 @@ The pilot challenge is an interactive cube application: users draw 3D cubes with
 
 ## Current evidence
 
-- **Working local proof:** multi-turn scope chat calls a real Azure Foundry model and returns structured output; the conversation is not persisted.
+- **Working local proof:** multi-turn scope chat calls the versioned USPO Foundry Prompt Agent through the project Responses API using Azure CLI Entra authentication. It returns a validated brief with 2-5 acceptance criteria, sends the transcript with storage disabled, and does not persist the conversation. The production portal managed identity and its Foundry role assignment are not yet wired or verified.
 - **Implemented, not live-integrated:** Entra token-verification API, browser sign-in implementation, starter, profile checks and a platform workflow draft. Actual Entra registrations, role assignments and independent organization enforcement remain unverified.
 - **Separate offline prototype:** browser-local history and sample keyword catalog in demo mode. They are not employee-scoped history, an organizational catalog or agent output.
-- **Missing:** durable history, transactional quotas, permission-aware search, repository/issue automation, a coding agent, isolated previews, notifications and approval/promotion.
+- **Missing:** durable history, transactional quotas, permission-aware search, the hidden preparation agent, repository/issue automation, a coding agent, isolated previews, notifications and approval/promotion.
 
 ## Success measures
 

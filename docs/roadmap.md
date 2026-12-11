@@ -5,7 +5,7 @@ The [issue tracker](https://github.com/frdeange/KnowItVibeCode/issues) is the ac
 ## 0. Foundation — partially implemented
 
 - Starter, pinned engineering profile, policy validator and candidate platform workflow exist and were locally tested. GitHub organization enforcement is not active.
-- Scope conversation calls Foundry locally with a short-lived access-code harness and produces a proposed brief. It is not a coding agent.
+- A versioned Foundry Prompt Agent is configured and has returned structured briefs through the local Entra-authenticated Responses API harness. It is not a coding agent; production portal identity access remains unverified.
 - Entra token verification and SPA sign-in code exist, but actual registrations and a complete signed-in test are pending.
 - A separate offline prototype uses sample catalog data and browser storage; it is not the live portal.
 
@@ -19,7 +19,7 @@ Implement durable per-user conversations/projects, transactional quotas and perm
 
 ## 3. Real application creation
 
-Create a Foundry conversational agent and a separate preparation agent. After explicit confirmation of a public-safe business brief, quota authorization and duplicate clearance, use a constrained provisioning service to create a public MVP repository and challenge issue. Trusted GitHub-side automation initializes an approved version from a central platform repository; the portal agents do not choose a stack or template. Prove the GitHub coding agent can be assigned, create an issue-linked PR and report real progress. Validate credentials, entitlements, isolation, independent required checks and usage attribution before claiming this flow works.
+Connect the configured Foundry conversational agent to the deployed portal identity and verify its least-privilege role; create a separate preparation agent. After explicit confirmation of a public-safe business brief, quota authorization and duplicate clearance, use a constrained provisioning service to create a public MVP repository and challenge issue. Trusted GitHub-side automation initializes an approved version from a central platform repository; the portal agents do not choose a stack or template. Prove the GitHub coding agent can be assigned, create an issue-linked PR and report real progress. Validate credentials, entitlements, isolation, independent required checks and usage attribution before claiming this flow works.
 
 ## 4. Preview and approval
 

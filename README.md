@@ -2,7 +2,7 @@
 
 An enterprise-governed application creation portal: an employee describes a workplace challenge, an AI scope assistant clarifies it, and an isolated development agent builds a reviewable application using organizational standards.
 
-> **Pilot in progress, not an end-to-end product.** A real, local multi-turn scoping conversation runs against an Azure Foundry model. Application creation, employee history, duplicate detection, quotas, live GitHub integration, previews and approval are not yet integrated.
+> **Pilot in progress, not an end-to-end product.** A real, multi-turn scoping conversation now calls a versioned Microsoft Foundry Prompt Agent. Application creation, employee history, duplicate detection, quotas, live GitHub integration, previews and approval are not yet integrated.
 
 Generated MVP repositories are intended to be **public**. Only publish explicitly confirmed, public-safe challenge material; keep portal drafts and confidential information private. The [central platform repository](https://github.com/frdeange/KnowItVibeCode-Platform) contains the initial engineering baseline; GitHub-side bootstrap and the coding-agent flow are not active.
 
@@ -25,7 +25,7 @@ The [issue tracker](https://github.com/frdeange/KnowItVibeCode/issues) is the ac
 - `platform/`: pilot acceptance criteria. The starter, profile and draft GitHub gate are maintained in the [central platform repository](https://github.com/frdeange/KnowItVibeCode-Platform), not in the portal repository.
 - `docs/`: product, architecture, infrastructure and delivery roadmap.
 
-No Azure resources are deployed by this repository. A test Foundry model is used only for the local scope-chat proof of concept; its suitability as a shared pilot dependency is unapproved. No GitHub ruleset is active merely because workflow files exist.
+This repository did not provision Azure infrastructure. A versioned Prompt Agent exists in the existing USPO Foundry project and has been exercised locally with Entra; the deployed portal identity and its role assignment are not configured or verified. No GitHub ruleset is active merely because workflow files exist.
 
 ## Project CI
 
