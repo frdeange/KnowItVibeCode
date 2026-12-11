@@ -4,6 +4,8 @@ An enterprise-governed application creation portal: an employee describes a work
 
 > **Pilot in progress, not an end-to-end product.** A real, local multi-turn scoping conversation runs against an Azure Foundry model. Application creation, employee history, duplicate detection, quotas, live GitHub integration, previews and approval are not yet integrated.
 
+Generated MVP repositories are intended to be **public**. Only publish explicitly confirmed, public-safe challenge material; keep portal drafts and confidential information private. The [central platform repository](https://github.com/frdeange/KnowItVibeCode-Platform) contains the initial engineering baseline; GitHub-side bootstrap and the coding-agent flow are not active.
+
 ## Documentation
 
 - [Product vision, experience and acceptance criteria](docs/product.md)
@@ -20,8 +22,7 @@ The [issue tracker](https://github.com/frdeange/KnowItVibeCode/issues) is the ac
 ## Repository boundaries
 
 - `apps/portal/`: Build Studio's frontend and API, including the scope chat. This is the authoring product, not code that gets copied into generated apps.
-- `templates/`: standalone starters for generated apps. [`internal-web/`](templates/internal-web/) is the first approved starter. Each starter has its own dependencies, build and checks; its stack does not have to match the portal's.
-- `platform/`: engineering profiles, policy validation and the proposed independently owned GitHub workflow.
+- `templates/` and `platform/`: transitional snapshots of the starter, profile and draft checks. The [central platform repository](https://github.com/frdeange/KnowItVibeCode-Platform) is the intended source for future baseline changes. The current project CI still tests these local copies until its migration is complete.
 - `docs/`: product, architecture, infrastructure and delivery roadmap.
 
 No Azure resources are deployed by this repository. A test Foundry model is used only for the local scope-chat proof of concept; its suitability as a shared pilot dependency is unapproved. No GitHub ruleset is active merely because workflow files exist.

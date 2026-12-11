@@ -1,6 +1,8 @@
 # GitHub pilot: required platform checks
 
-Apply these settings only to an authorized private test repository using `internal-web@1`. The template's `Application CI` is developer feedback. The organization ruleset, not a check name or a copy in the generated repository, establishes the trusted source.
+This is a transitional snapshot. The [central platform repository](https://github.com/frdeange/KnowItVibeCode-Platform) is the intended source for future baseline changes. The workflow below remains a draft and is not active.
+
+Apply these settings only to an authorized test repository using `internal-web@1`; generated MVP repositories are public and must contain only public-safe material. The template's `Application CI` is developer feedback. The organization ruleset, not a check name or a copy in the generated repository, establishes the trusted source.
 
 ## Set up the gate
 

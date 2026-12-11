@@ -13,6 +13,8 @@ Use an authorized Azure Foundry Azure OpenAI deployment that supports Chat Compl
 | `FOUNDRY_MODEL` | Azure deployment name |
 | `KNOWIT_LOCAL_CHAT_CODE` | Fresh random code generated locally (at least 32 characters). Never commit it, put it in a URL, or share it outside the test. |
 
+Foundry authentication is Microsoft Entra only: Azure CLI for the local harness, managed identity in Azure. If a local resource inventory lists a project endpoint and an OpenAI endpoint, use the **account root of the OpenAI endpoint** for `FOUNDRY_ENDPOINT` (remove a trailing `/openai` or `/openai/v1`); the adapter appends its own API path. Use the deployment name from the same account for `FOUNDRY_MODEL`. The portal reads its process environment; it does not load a repository-root `.env` automatically.
+
 With the Python environment installed as described below, start the **separate local-only** backend from `apps/portal`:
 
 ```powershell

@@ -8,10 +8,13 @@ flowchart LR
   Entra[Microsoft Entra ID] --> Portal
   Portal --> Database[(Portal database)]
   Portal --> Catalog[Permission-aware app catalog]
-  Portal --> Scope[Scope assistant / Foundry model]
+  Portal --> Scope[Conversational agent / Foundry]
   Portal --> Queue[Bounded work queue]
-  Queue --> Worker[Isolated coding worker]
-  Worker --> GitHub[GitHub App / private repo / issues / PR]
+  Queue --> Prepare[Preparation agent and controlled provisioning]
+  Prepare --> GitHub[Public MVP repository / challenge issue]
+  GitHub --> Bootstrap[Trusted GitHub bootstrap / central platform]
+  Bootstrap --> Coder[GitHub coding agent / PR]
+  Coder --> Checks
   GitHub --> Checks[Independent platform checks]
   Checks --> Registry[Validated image in ACR]
   Registry --> Preview[Isolated, expiring preview]
@@ -28,24 +31,32 @@ flowchart LR
 |---|---|
 | Browser | Entra authorization-code + PKCE; holds no deployment credentials. The local access-code harness is a developer-only proof, not an enterprise identity system. |
 | Portal API | Validate Entra token, delegated scope and roles; own user authorization, privacy, quotas, duplicate gate, job dispatch, audit and state transitions. Treat model output as untrusted. |
-| Scope assistant | Foundry model call proposes questions and structured brief. No GitHub write, resource provisioning or approval tools. It cannot authorize itself to act. |
-| Coding worker | Candidate: isolated Copilot SDK worker with Foundry BYOK. This is a separate, unproven execution path, not the scope assistant or GitHub Copilot cloud agent. Verify SDK authentication, isolation, GitHub App access, linked PR and usage attribution before selecting it. |
-| GitHub | Source of truth for real repository, issues, PR and checks. A narrowly scoped GitHub App supplies short-lived, per-repo credentials. Portal projections consume authenticated webhooks with deduplication and reconciliation. |
-| Platform policy | Versioned profile, template and checks are controlled independently of each generated repo. Copied CI and `CODEOWNERS` alone are not a security boundary. |
+| Conversational agent | Planned Foundry agent asks business questions and proposes a structured brief. No GitHub write, technical profile selection, provisioning or approval authority. The current direct model call is a local proof, not this agent. |
+| Preparation agent | Planned hidden agent requests a public MVP repository and issue after confirmation; it knows naming and preparation, not technology profiles or templates. A trusted service checks authorization, public visibility, duplicate clearance and idempotency before any GitHub mutation. |
+| GitHub coding agent | Planned GitHub-side coding agent implements the confirmed issue and opens a PR after trusted bootstrap. Programmatic assignment, entitlements, credentials, execution isolation and progress reporting must be proven. It is not the portal's Foundry agent. |
+| GitHub | Source of truth for real repository, issues, PR and checks. A narrowly scoped GitHub App is a candidate for provisioning; its exact repository-creation scope and coding-agent assignment compatibility remain to be verified. Portal projections consume authenticated webhooks with deduplication and reconciliation. |
+| Platform policy | A separately controlled, versioned central GitHub source provides profiles, starter, instructions and independent checks. Trusted GitHub-side bootstrap selects the approved baseline; neither portal agent selects it. Copied CI and `CODEOWNERS` alone are not a security boundary. |
 | Preview | Run an approved candidate image in constrained, isolated non-production infrastructure; no portal database credential, production secrets or privileged identity. Authenticate users, constrain egress/resources and expire automatically. Verify sandboxing against untrusted generated code. |
 | Publisher | Separate identity and deployment path. Enforce reviewer separation and authorization against exact immutable release inputs; approve and promote the same validated digest only. |
+
+## Azure deployment boundaries
+
+- **Portal:** Build Studio runs with its own Container Apps environment, Foundry, registry and telemetry. Conversation history, quotas and employee audit data stay on this side.
+- **Generated apps:** Previews and approved demo deployments use separate infrastructure from the portal. Apps may consume shared services from the generated-app resource group only through approved per-app bindings.
+
+The cross-boundary handoff is an authorized job to the delivery workflow, not shared portal credentials or resource access. A resource group alone does not isolate code or data. See the [Azure resource boundaries and binding contract](azure-infrastructure.md#azure-resource-boundaries).
 
 ## State and failure handling
 
 - Persist immutable employee identity, conversations, drafts, decisions, quota reservations, GitHub links, run state, artifact digest and audit events in the portal's own database. Define retention and privacy with the partner before employee data is collected.
-- Confirm scope and finish the duplicate decision **before** repository provisioning. Recheck before creation, make dispatch and webhook processing idempotent and avoid duplicate issues on retry.
+- Confirm scope, explicit public publication and the duplicate decision **before** repository provisioning. Do not publish the conversation or private drafts; publish only the confirmed public-safe brief. Recheck before creation, make dispatch and webhook processing idempotent and avoid duplicate issues on retry.
 - Handle unavailable catalog, GitHub, model, quota and Azure services as explicit states. Never silently create work, assume no match, or show simulated results as live.
 - Keep secrets out of prompts, logs, source and issues. An agent's output, generated code and PR are untrusted; validate and authorize at independent boundaries.
 - Only a trusted build/release process receives deployment rights. Workers and generated apps cannot use the publisher identity or change independent checks.
 
 ## Stack contract
 
-`internal-web@1` governs repositories created from the [internal web starter](../templates/internal-web/), not the [Build Studio portal](../apps/portal/). The portal is the authoring product and has its own dependency and build configuration. Generated applications do not import or deploy portal code; their selected starter and approved platform profile define their stack and checks.
+`internal-web@1` governs repositories created from the internal web starter, not the [Build Studio portal](../apps/portal/). The portal is the authoring product and has its own dependency and build configuration. Generated applications do not import or deploy portal code; their starter and approved platform profile define their stack and checks. The [central platform repository](https://github.com/frdeange/KnowItVibeCode-Platform) contains the initial baseline; local copies remain temporarily for project CI. Trusted bootstrap and independent enforcement are not yet established.
 
 The [platform profile](../platform/internal-web.json) and [validator](../platform/check_profile.py) enforce approved runtimes, dependency lines and package sources. The starter currently pins Python 3.13.18, FastAPI 0.165.1, React 19.2.9, TypeScript 6.0.3, Node 24.23.0 and associated locks. A 3D library needs separate approval. PostgreSQL 17 and SQLAlchemy/Psycopg/Alembic are proposed for portal persistence, not yet implemented. Container Apps, ACR, Bicep and GitHub Actions are the intended delivery platform, subject to security and cost validation.
 
