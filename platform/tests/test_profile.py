@@ -38,6 +38,7 @@ class ProfileTests(unittest.TestCase):
         )
 
     def test_passes_starter(self) -> None:
+        (self.root / ".node-version").write_text("0.0.0\n", encoding="utf-8")
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stderr)
 
