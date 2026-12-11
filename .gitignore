@@ -1,0 +1,11 @@
+__pycache__/
+.ruff_cache/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+prep/

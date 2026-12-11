@@ -1,0 +1,14 @@
+name: Validate the internal-web profile
+description: Validate generated repository inputs against the platform-owned profile.
+inputs:
+  repository:
+    description: Path to the generated repository checkout.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Validate approved stack and dependency sources
+      shell: bash
+      env:
+        CANDIDATE_ROOT: ${{ inputs.repository }}
+      run: python -I "$GITHUB_ACTION_PATH/check_profile.py" "$CANDIDATE_ROOT"

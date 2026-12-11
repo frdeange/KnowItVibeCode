@@ -1,0 +1,114 @@
+name: Platform required internal-web checks
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - uses: platform-owner/platform-repository/platform@0000000000000000000000000000000000000000
+        with:
+          repository: ${{ github.workspace }}
+
+  quality:
+    needs: profile
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.11.17"
+          enable-cache: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Verify the backend
+        run: |
+          uv sync --locked
+          uv run --locked ruff check --config ruff.toml .
+          uv run --locked ruff format --config ruff.toml --check .
+          uv run --locked mypy --config-file mypy.ini --strict backend tests
+          uv run --locked pytest -c pytest.ini tests
+      - name: Verify the frontend
+        working-directory: frontend
+        run: |
+          npm ci --engine-strict --ignore-scripts
+          ./node_modules/.bin/eslint --config eslint.config.js .
+          ./node_modules/.bin/tsc --project tsconfig.json --noEmit
+          ./node_modules/.bin/vitest run --config vite.config.ts
+          ./node_modules/.bin/vite build --config vite.config.ts
+
+  supply-chain:
+    needs: profile
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned scanners
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output gitleaks.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz \
+            --output trivy.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tar.gz' | sha256sum --check
+          tar -xzf trivy.tar.gz trivy
+      - name: Scan commits for secrets
+        working-directory: ${{ runner.temp }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          if [[ ! "$BASE_SHA" =~ ^[0-9a-f]{40}$ || ! "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] ||
+             [[ "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" != "$GITHUB_SHA" ]] ||
+             ! git -C "$GITHUB_WORKSPACE" merge-base --is-ancestor "$BASE_SHA" "$GITHUB_SHA"; then
+            echo "::error::Could not verify the commit range for secret scanning."
+            exit 1
+          fi
+          printf '[extend]\nuseDefault = true\n' > gitleaks.toml
+          ./gitleaks git --config gitleaks.toml --gitleaks-ignore-path "$RUNNER_TEMP" \
+            --ignore-gitleaks-allow --redact=100 --log-opts="$BASE_SHA..$GITHUB_SHA" "$GITHUB_WORKSPACE"
+      - name: Scan locked dependencies
+        working-directory: ${{ runner.temp }}
+        run: |
+          ./trivy fs --scanners vuln --include-dev-deps --ignorefile /dev/null \
+            --format table "$GITHUB_WORKSPACE"
+          ./trivy fs --scanners vuln --include-dev-deps --ignorefile /dev/null \
+            --severity HIGH,CRITICAL --exit-code 1 "$GITHUB_WORKSPACE"
+      - name: Build candidate image
+        run: docker build --iidfile "$RUNNER_TEMP/image-id" .
+      - name: Scan exact candidate image
+        working-directory: ${{ runner.temp }}
+        run: |
+          image=$(cat image-id)
+          ./trivy image --image-src docker --scanners vuln --ignorefile /dev/null --format table "$image"
+          ./trivy image --image-src docker --scanners vuln --ignorefile /dev/null \
+            --severity HIGH,CRITICAL --exit-code 1 "$image"

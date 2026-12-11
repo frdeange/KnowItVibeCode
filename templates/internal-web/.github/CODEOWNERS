@@ -1,0 +1,15 @@
+/.github/ @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/Dockerfile @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/.dockerignore @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/.npmrc @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/.node-version @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/.python-version @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/uv.toml @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/ruff.toml @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/mypy.ini @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/pytest.ini @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/frontend/.npmrc @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/frontend/eslint.config.js @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/frontend/tsconfig.json @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/frontend/vite.config.ts @__PLATFORM_ORG__/__PLATFORM_TEAM__
+/infra/ @__PLATFORM_ORG__/__PLATFORM_TEAM__
