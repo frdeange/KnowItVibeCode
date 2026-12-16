@@ -28,6 +28,7 @@ The diagram describes logical responsibilities, not a commitment to deploy each 
 ## Trust and data flow
 
 - Portal pages and APIs require an authenticated and authorized Microsoft Entra ID user. Draft conversation and unconfirmed content stay within the portal's authorized boundary.
+- Intake starts with an idea, not a required project name. The agent proposes an editable name. Search authorized catalog metadata before extended clarification; a relevant match pauses that conversation until the employee chooses reuse or records a reason to continue separately. An early search does not publish or index the private idea.
 - Only the exact brief and artifacts reviewed and confirmed for publication may be sent to a generated repository.
 - The repository-creation identity is limited to the required GitHub operations. The conversational or coding agent does not receive deployment approval authority.
 - Profile selection is deterministic and constrained to reviewed, immutable revisions. Unsupported requests fail clearly or enter an explicit exception path.
