@@ -1,0 +1,11 @@
+{
+  "id": "css-tokens@1",
+  "status": "candidate",
+  "approach": "Native CSS custom properties with no CSS framework or component library",
+  "requiredFeatures": [
+    "css-custom-properties",
+    "light-theme",
+    "dark-theme",
+    "visible-keyboard-focus"
+  ]
+}

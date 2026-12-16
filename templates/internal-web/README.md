@@ -1,6 +1,6 @@
 # Internal web application starter
 
-This runnable example uses React 19.2, TypeScript 6.0 and Vite 8 with a Python 3.13 / FastAPI API. No database or credentials are required. The home page lets you verify the browser-to-API connection.
+This runnable example is the `internal-web@1` candidate composition: `react-spa@1`, `fastapi-api@1`, `css-tokens@1`, and `no-database@1`. It uses React 19.2, TypeScript 6.0 and Vite 8 with a Python 3.13 / FastAPI API. Styling uses native CSS custom properties, with light/dark themes and visible keyboard focus. No database or credentials are required. The home page lets you verify the browser-to-API connection. These profiles are not approved for generated applications yet.
 
 ## Run and check locally
 

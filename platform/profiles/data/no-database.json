@@ -1,0 +1,7 @@
+{
+  "id": "no-database@1",
+  "status": "candidate",
+  "database": null,
+  "persistentState": false,
+  "credentialsRequired": false
+}

@@ -12,10 +12,12 @@ INPUTS = (
     ".python-version",
     ".node-version",
     "Dockerfile",
+    ".github/workflows/ci.yml",
     "pyproject.toml",
     "uv.lock",
     "frontend/package.json",
     "frontend/package-lock.json",
+    "frontend/src/style.css",
 )
 
 
@@ -61,7 +63,56 @@ class ProfileTests(unittest.TestCase):
         result = self.check()
         self.assertEqual(result.returncode, 1)
         self.assertIn("express is not approved", result.stderr)
-        self.assertIn("react must pin", result.stderr)
+        self.assertIn("react must pin exact profile version 19.2.9", result.stderr)
+
+    def test_rejects_exact_dependency_pin_drift(self) -> None:
+        path = self.root / "frontend" / "package.json"
+        package = json.loads(path.read_text(encoding="utf-8"))
+        package["dependencies"]["react"] = "19.2.8"
+        path.write_text(json.dumps(package), encoding="utf-8")
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("react must pin exact profile version 19.2.9", result.stderr)
+
+    def test_rejects_npm_lock_version_drift(self) -> None:
+        path = self.root / "frontend" / "package-lock.json"
+        lock = json.loads(path.read_text(encoding="utf-8"))
+        lock["packages"]["node_modules/react"]["version"] = "19.2.8"
+        path.write_text(json.dumps(lock), encoding="utf-8")
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("react must lock profile version 19.2.9", result.stderr)
+
+    def test_rejects_python_lock_version_drift(self) -> None:
+        path = self.root / "uv.lock"
+        lock = path.read_text(encoding="utf-8")
+        lock = lock.replace(
+            'name = "fastapi"\nversion = "0.165.1"',
+            'name = "fastapi"\nversion = "0.165.2"',
+            1,
+        )
+        path.write_text(lock, encoding="utf-8")
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("fastapi must lock profile version 0.165.1", result.stderr)
+
+    def test_rejects_missing_required_design_feature(self) -> None:
+        path = self.root / "frontend" / "src" / "style.css"
+        stylesheet = path.read_text(encoding="utf-8").replace(":focus-visible", ":focus")
+        path.write_text(stylesheet, encoding="utf-8")
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("visible-keyboard-focus", result.stderr)
+
+    def test_rejects_ci_toolchain_version_drift(self) -> None:
+        path = self.root / ".github" / "workflows" / "ci.yml"
+        workflow = path.read_text(encoding="utf-8").replace(
+            'version: "0.11.17"', 'version: "0.11.18"'
+        )
+        path.write_text(workflow, encoding="utf-8")
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("setup-uv version must match", result.stderr)
 
     def test_rejects_an_unapproved_lockfile_source(self) -> None:
         path = self.root / "frontend" / "package-lock.json"
