@@ -40,6 +40,8 @@ With the Python environment installed as described below, start the **separate l
 
 In another shell run `npm ci` and `npm run dev:chat` from `apps/portal/frontend`, then open [the live local chat](http://127.0.0.1:4176/) and enter the local code. Use fictional data only. This mode really calls Azure Foundry using the scoped Azure CLI identity. It is not an Entra sign-in. Do not bind it to a network interface, put it behind an external proxy, or deploy it. Normal employee traffic must use the authenticated portal.
 
+When the agent proposes a brief, select **Prepare public brief**. Edit the title, goal and two to five criteria separately from the chat. The preview shows those exact fields and identifies the intended destination as a public GitHub issue. Confirming only marks that draft as reviewed in the current page; it saves and publishes nothing. Editing the draft or completing another chat turn requires a new preview and confirmation. A later agent proposal does not overwrite your edits.
+
 ## Run the earlier offline workflow prototype
 
 From `apps/portal/frontend`, with Node.js 24.23.0, npm 11.21.3, and npm configured to use the approved corporate package proxy:
@@ -57,7 +59,7 @@ Frontend checks: `npm run lint`, `npm test`, `npm run build`, and `npm run build
 
 ## Entra configuration
 
-The default frontend build requires Entra and does not fall back to demo mode. After sign-in it calls `GET /api/me` before showing an authorized session. `POST /api/challenge/chat` requires `Creator` or `PlatformOwner`. Configure `FOUNDRY_ENDPOINT` and `FOUNDRY_MODEL` for the backend and grant its managed identity inference access. Optionally select a user-assigned identity with `FOUNDRY_MANAGED_IDENTITY_CLIENT_ID`. If the service is not configured or cannot return a usable reply, the API reports an error without synthesizing a brief. Authenticated history, quotas, catalog, and delivery are not connected yet; do not expose this pilot path to general employees without those controls.
+The default frontend build requires Entra and does not fall back to demo mode. After sign-in it calls `GET /api/me` before showing an authorized session. `POST /api/challenge/chat` requires `Creator` or `PlatformOwner`. Configure `FOUNDRY_PROJECT_ENDPOINT` and `FOUNDRY_AGENT_NAME` for the backend and grant its managed identity access to the agent. Optionally select a user-assigned identity with `FOUNDRY_MANAGED_IDENTITY_CLIENT_ID`. If the service is not configured or cannot return a usable reply, the API reports an error without synthesizing a brief. Authenticated history, quotas, catalog persistence, and delivery are not connected yet. The initial Fabric SQL catalog schema exists but remains unused by the API; do not expose this pilot path to general employees without those controls.
 
 Use two single-tenant app registrations in the authorized pilot directory:
 

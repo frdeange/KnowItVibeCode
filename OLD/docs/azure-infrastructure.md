@@ -15,7 +15,7 @@ This is a **draft design/inventory**, not a deployment-ready, WAF-verified infra
 
 ## Azure resource boundaries
 
-The pilot uses two resource groups with distinct purposes. The labels below describe their roles, not their Azure resource names.
+The pilot uses two Azure resource groups with distinct purposes. The portal's Fabric SQL database belongs to a separate Fabric workspace on the portal side of the trust boundary. The labels below describe roles, not resource names.
 
 | Boundary | Owns | Does not provide |
 |---|---|---|
@@ -34,8 +34,8 @@ A resource group is an administrative boundary, not a sandbox. Enforce the split
 | Preview runtime | Separate Container Apps environment/apps or equivalent verified isolation | Per-app short-lived preview, 24-hour TTL, authenticated access, quota and cleanup; no production data. | Not provisioned; confirm egress, isolation, cost caps and cleanup. |
 | Corporate demo target | Separate Container Apps environment/app | Dedicated promotion target for approved artifacts; not production. | Not provisioned; publisher-only identity and independent approval required. |
 | Container registry | `Microsoft.ContainerRegistry/registries` | Portal ACR for portal images; generated-app ACR for approved app artifacts. Retain the digest and scan evidence for immutable promotion. | A registry is visible in each group; verify private access, retention, scoped pull/push permissions and scanning. |
-| Foundry | `Microsoft.CognitiveServices/accounts` and model deployments | Dedicated portal scoping model; separate account for approved generated-app bindings. Microsoft Entra only, with Azure RBAC and no API keys. | Accounts are visible in both groups. The portal deployment passed a local test; the configured generated-app endpoint and deployment still need to be verified together. |
-| Relational data | `Microsoft.DBforPostgreSQL/flexibleServers`, PostgreSQL 17 | Portal-owned history, decisions, quota reservations, catalog and audit. | Proposed; validate Entra auth, network, backup/restore, pgvector support and retention. Per-generated-app data must not share portal credentials. |
+| Foundry | `Microsoft.CognitiveServices/accounts` and model deployments | Portal scoping model and planned catalog embeddings; separate account for approved generated-app bindings. Microsoft Entra only, with Azure RBAC and no API keys. | Portal scoping passed a local test; the portal embedding deployment, its Entra permissions, and the generated-app endpoint and deployment remain unverified. |
+| Relational data | SQL database in Microsoft Fabric, in a portal-owned workspace | Transactional history, decisions, quota reservations, catalog, embeddings and audit. No access for generated apps. | Workspace and interactive Entra SQL access verified; the empty initial catalog schema is provisioned and read back. Portal API persistence, managed-identity access, backup/restore and retention still need validation. |
 | Queue | `Microsoft.ServiceBus/namespaces` / queue, or approved equivalent | Bounded, durable dispatch; at-least-once delivery with idempotent consumers. | Proposed; assess quota, delivery, dead-letter and worker identity. |
 | Configuration | `Microsoft.AppConfiguration/configurationStores`, or a platform-owned versioned binding registry | Non-secret, environment-specific shared resource identifiers and bindings. | Optional shared service; choose owner and entitlement model before implementation. |
 | Secrets | `Microsoft.KeyVault/vaults` | Store only unavoidable secrets/certificates, scoped by environment and trust boundary. | Candidate existing or new; enable RBAC, auditing, network controls, soft delete and purge protection per policy. |
@@ -45,6 +45,8 @@ A resource group is an administrative boundary, not a sandbox. Enforce the split
 | Scheduled cleanup | Container Apps Job or approved scheduler | Enforce preview expiry and reconcile orphan resources. | Not implemented; verify behavior when deletion fails or a worker crashes. |
 
 Entra app registrations and GitHub organization/app/rulesets are dependencies but are not Azure resource-group resources. A GitHub App and GitHub Actions OIDC federation require separate GitHub-side administration.
+
+OneLake reporting and replica customization are not MVP deliverables. Fabric SQL [mirrors supported tables by default](https://learn.microsoft.com/en-us/fabric/database/sql/mirroring-overview), and [operational row and object permissions do not propagate](https://learn.microsoft.com/en-us/fabric/database/sql/mirroring-limitations). Use synthetic test data until the workspace and replica access are reviewed for real employee data.
 
 ## Azure delivery from a public GitHub repository
 
@@ -61,7 +63,7 @@ The public platform repository can host the deployment workflow, but does not gr
 
 1. A platform owner registers each approved binding in a versioned, access-controlled configuration store (Azure App Configuration if adopted; otherwise a platform-owned equivalent). Record environment, resource type and Azure resource ID, non-secret endpoint, authentication method, owner, allowed workload/profile, version and lifecycle. Validate bindings against policy at provisioning time.
 2. Non-secret identifiers/endpoints can be injected by trusted deployment configuration. They are not credentials; do not put access tokens, private keys or connection strings in source control, issues, logs, browser bundles or deployment outputs.
-3. Use Microsoft Entra and a workload's **own managed identity** for Foundry. Prefer the same pattern for ACR, PostgreSQL, Service Bus and other supported services. Do not distribute a shared master credential to generated apps. Authorize each binding at the narrowest available scope; catalog visibility alone grants no resource access. If a service cannot enforce the required per-app isolation, use a dedicated resource or do not offer it as a shared binding.
+3. Use Microsoft Entra and a workload's **own managed identity** for Foundry. Prefer the same pattern for ACR, Service Bus and other supported services. Do not distribute a shared master credential to generated apps. Authorize each binding at the narrowest available scope; catalog visibility alone grants no resource access. If a service cannot enforce the required per-app isolation, use a dedicated resource or do not offer it as a shared binding.
 4. When a service truly requires a secret, put it in an appropriately scoped Key Vault. Configuration contains a **Key Vault reference URI**, not the value. The runtime or supported Container Apps Key Vault secret reference resolves it using that workload's authorized managed identity and network path. The identity needs access to both the configuration source and the specific vault secret. Verify refresh/rotation behavior for each chosen integration.
 5. Platform deployment assigns only reviewed roles at the narrowest practical scope; identities for portal, workers, previews and publisher are separate. Shared service administrators own secrets, rotation, audit, access reviews and revocation. Never grant every generated app broad read access to a shared vault.
 6. Record resource IDs and binding versions with the approved profile and release evidence. Fail closed when bindings, authorization, network access, secret resolution or policy checks fail. Remove access as part of preview cleanup.

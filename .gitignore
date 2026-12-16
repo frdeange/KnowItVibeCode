@@ -8,4 +8,5 @@ __pycache__/
 !.env.example
 node_modules/
 dist/
-prep/
+/docs/preparation/IdeaForge demo en Azure Container Apps.mp4
+OLD/local-only/

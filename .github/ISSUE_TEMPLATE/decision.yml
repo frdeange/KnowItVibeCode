@@ -1,0 +1,40 @@
+name: Decision
+description: Record a product, architecture, or policy question that needs resolution.
+title: "[Decision]: "
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Decision question
+      description: State the decision that needs to be made.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Explain why this decision is needed now and what it affects.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options and trade-offs
+      description: List credible alternatives and their consequences.
+    validations:
+      required: true
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: Recommendation
+      description: State a preferred option and the reasoning, if known.
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints, risks, and dependencies
+      description: Include policy, privacy, security, cost, and ownership constraints.
+  - type: textarea
+    id: owner
+    attributes:
+      label: Decision owner and evidence
+      description: Identify the accountable role and link relevant evidence or issues.

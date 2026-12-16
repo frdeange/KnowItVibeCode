@@ -198,6 +198,13 @@ textarea::placeholder { color: var(--cp-text-soft); }
 .brief-panel h3 { margin: 8px 0 4px; }
 .brief-panel h4 { margin: 12px 0 4px; }
 .brief-panel h3, .brief-panel p, .brief-panel li { overflow-wrap: anywhere; }
+.brief-details h3, .brief-details p, .brief-details li { white-space: pre-wrap; }
+.brief-action { margin-top: 12px; }
+.brief-fields { display: grid; min-width: 0; gap: 8px; margin: 0; padding: 0; border: 0; }
+.brief-fields legend { margin-bottom: 8px; padding: 0; font-weight: 700; }
+.brief-fields label, .brief-fields .muted, .brief-fields .error { margin: 0; }
+.brief-fields input { width: 100%; padding: 10px 12px; border: 1px solid var(--cp-border-strong); border-radius: .625rem; background: var(--cp-bg-elevated); color: var(--cp-text); font: inherit; }
+.brief-fields input:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 3px; }
 #redirect-status { padding: 16px; }
 
 @media (max-width: 1050px) {

@@ -1,0 +1,56 @@
+name: Feature
+description: Propose a user or platform capability.
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who encounters this problem, and in what context?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: What should be possible when this is solved?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Primary area
+      options:
+        - Portal
+        - Orchestration
+        - Platform
+        - Profiles
+        - Provisioning
+        - Delivery
+        - Infrastructure
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable conditions that demonstrate the outcome.
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and related work
+      description: Link prerequisites, related issues, or affected components.
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks and constraints
+      description: Include privacy, security, identity, cost, or policy considerations.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting evidence
+      description: Add relevant examples or links. Do not include secrets or private user data.

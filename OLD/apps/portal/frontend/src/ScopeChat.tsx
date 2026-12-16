@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { BriefPanel } from "./BriefPanel";
+import type { BriefReview } from "./BriefPanel";
 import { clarifyChallenge, MAX_CHAT_LENGTH, MAX_TURNS } from "./scopeApi";
 import type { Brief, Message } from "./scopeApi";
-import { Brand, Icon, SectionHeading } from "./ui";
+import { Brand, Icon } from "./ui";
 
 type Props = {
   getToken: () => Promise<string>;
@@ -14,6 +16,7 @@ type Props = {
 export function ScopeChat({ getToken, account, mode, leave }: Props) {
   const [history, setHistory] = useState<Message[]>([]);
   const [brief, setBrief] = useState<Brief | null>(null);
+  const [review, setReview] = useState<BriefReview | null>(null);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<Message | null>(null);
   const [error, setError] = useState("");
@@ -38,6 +41,7 @@ export function ScopeChat({ getToken, account, mode, leave }: Props) {
       const result = await clarifyChallenge([...history, user], await getToken());
       setHistory([...history, user, { role: "assistant", content: result.reply }]);
       setBrief(result.brief);
+      setReview((current) => current && { ...current, stage: "edit" });
       setDraft("");
     } catch (failure) {
       console.error("Could not complete the challenge turn", failure instanceof Error ? failure.name : "Unknown error");
@@ -50,6 +54,7 @@ export function ScopeChat({ getToken, account, mode, leave }: Props) {
   function startOver() {
     setHistory([]);
     setBrief(null);
+    setReview(null);
     setDraft("");
     setError("");
     setReset(false);
@@ -101,19 +106,7 @@ export function ScopeChat({ getToken, account, mode, leave }: Props) {
               </div>
             </form>
           </section>
-          <aside className="panel brief-panel" aria-label="Proposed application brief">
-            <SectionHeading kicker="CURRENT OUTPUT">Application brief</SectionHeading>
-            {brief ? (
-              <div aria-live="polite">
-                <span className="badge accent">READY FOR REVIEW</span>
-                <h3>{brief.title}</h3>
-                <p>{brief.goal}</p>
-                <h4>Acceptance criteria</h4>
-                <ul className="check-list">{brief.acceptance_criteria.map((criterion, index) => <li key={index}><Icon name="check" size={16} />{criterion}</li>)}</ul>
-              </div>
-            ) : <p className="empty"><Icon name="note" /> The brief will appear here when the agent has enough information.</p>}
-            <p className="panel-note"><Icon name="shield" size={16} /> No catalog check, GitHub work or deployment is triggered by this chat. The conversation is not saved by the portal.</p>
-          </aside>
+          <BriefPanel proposal={brief} review={review} waiting={Boolean(pending)} onChange={setReview} />
         </div>
       </main>
     </div>

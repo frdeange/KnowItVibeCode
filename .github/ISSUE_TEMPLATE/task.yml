@@ -1,0 +1,51 @@
+name: Technical task
+description: Propose a bounded engineering or operational task.
+title: "[Task]: "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What concrete result should this task produce?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Primary area
+      options:
+        - Portal
+        - Orchestration
+        - Platform
+        - Profiles
+        - Provisioning
+        - Delivery
+        - Infrastructure
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and deliverables
+      description: What is included, and what is explicitly out of scope?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List verifiable completion conditions.
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: Link prerequisites and related issues.
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks and validation
+      description: Note relevant risks and how the result will be verified.

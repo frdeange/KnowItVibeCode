@@ -15,7 +15,7 @@ Establish partner design direction, information architecture and accessibility; 
 
 ## 2. Governed portal foundation
 
-Implement durable per-user conversations/projects, transactional quotas and permission-filtered duplicate detection. A strong match blocks creation until reuse or approved exception; failed search is pending. Exercise two users and concurrency.
+Validate the deployed portal identity against [Fabric SQL](https://github.com/frdeange/KnowItVibeCode/issues/4) and implement durable per-user conversations/projects and transactional quotas. Use [Foundry embeddings and keyword matches](architecture.md#catalog-similarity-search) for [permission-filtered duplicate detection](https://github.com/frdeange/KnowItVibeCode/issues/6). A strong match blocks creation until reuse or approved exception; failed search is pending. Exercise two users and concurrency. OneLake reporting is out of MVP scope.
 
 ## 3. Real application creation
 
