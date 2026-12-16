@@ -1,7 +1,27 @@
 name: Decision
 description: Record a product, architecture, or policy question that needs resolution.
 title: "[Decision]: "
+labels: ["type:decision"]
 body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Primary area
+      options:
+        - Agent
+        - Azure
+        - Catalog
+        - Delivery
+        - Docs
+        - GitHub
+        - Identity
+        - Infrastructure
+        - Platform
+        - Portal
+        - Profiles
+        - Quality
+    validations:
+      required: true
   - type: textarea
     id: question
     attributes:

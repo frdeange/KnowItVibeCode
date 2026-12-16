@@ -1,6 +1,7 @@
 name: Technical task
 description: Propose a bounded engineering or operational task.
 title: "[Task]: "
+labels: ["type:task"]
 body:
   - type: textarea
     id: goal
@@ -14,14 +15,18 @@ body:
     attributes:
       label: Primary area
       options:
-        - Portal
-        - Orchestration
-        - Platform
-        - Profiles
-        - Provisioning
+        - Agent
+        - Azure
+        - Catalog
         - Delivery
+        - Docs
+        - GitHub
+        - Identity
         - Infrastructure
-        - Documentation
+        - Platform
+        - Portal
+        - Profiles
+        - Quality
     validations:
       required: true
   - type: textarea

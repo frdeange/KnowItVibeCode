@@ -1,6 +1,7 @@
 name: Feature
 description: Propose a user or platform capability.
 title: "[Feature]: "
+labels: ["type:feature"]
 body:
   - type: textarea
     id: problem
@@ -21,14 +22,18 @@ body:
     attributes:
       label: Primary area
       options:
-        - Portal
-        - Orchestration
-        - Platform
-        - Profiles
-        - Provisioning
+        - Agent
+        - Azure
+        - Catalog
         - Delivery
+        - Docs
+        - GitHub
+        - Identity
         - Infrastructure
-        - Documentation
+        - Platform
+        - Portal
+        - Profiles
+        - Quality
     validations:
       required: true
   - type: textarea

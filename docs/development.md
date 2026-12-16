@@ -8,7 +8,7 @@
 - Treat `OLD/` as historical reference, not as the current specification or a source to copy without review.
 - Keep secrets, local environment files, deployment evidence under `.azure/`, archived prototypes under `OLD/`, caches, dependencies, and build output out of version control.
 - Do not add a framework, runtime, hosting provider, or identity mechanism before its decision and support requirements are documented.
-- Track work in GitHub issues. Reference the issue in focused commits (for example, `Refs #4`) and record evidence and remaining acceptance criteria on the issue. Close an issue only when its acceptance criteria are met.
+- Track work in GitHub issues. Give each issue at least one `type:*`, one relevant `area:*`, and one `priority:*` label; add multiple areas when needed. Issue forms assign the type label, but the author or maintainer must add area and priority labels during triage. The form's area selection does not apply a label automatically. Use `phase:functional-validation` for work deferred to the functional validation phase. The project label catalogue is in `.github/labels.yml`; it does not synchronize GitHub labels. Reference the issue in focused commits (for example, `Refs #4`) and record evidence and remaining acceptance criteria on the issue. Close an issue only when its acceptance criteria are met.
 
 ## Local Azure CLI context
 

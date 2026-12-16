@@ -1,6 +1,7 @@
 name: Bug
 description: Report incorrect or unexpected behavior.
 title: "[Bug]: "
+labels: ["type:bug"]
 body:
   - type: textarea
     id: observed
@@ -28,14 +29,18 @@ body:
     attributes:
       label: Primary area
       options:
-        - Portal
-        - Orchestration
-        - Platform
-        - Profiles
-        - Provisioning
+        - Agent
+        - Azure
+        - Catalog
         - Delivery
+        - Docs
+        - GitHub
+        - Identity
         - Infrastructure
-        - Documentation
+        - Platform
+        - Portal
+        - Profiles
+        - Quality
     validations:
       required: true
   - type: textarea
