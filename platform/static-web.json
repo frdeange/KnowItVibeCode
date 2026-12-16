@@ -1,0 +1,12 @@
+{
+  "id": "static-web@1",
+  "status": "candidate",
+  "frontendProfile": "react-spa@1",
+  "backendProfile": null,
+  "designProfile": "css-tokens@1",
+  "databaseProfile": "no-database@1",
+  "dockerStages": [
+    "node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS frontend",
+    "docker.io/nginxinc/nginx-unprivileged:1.28-alpine@sha256:209331cfcaec00da781f5b8a38e0d1c0abd00cb2b51e6ad385a30abbbdb04e15 AS runtime"
+  ]
+}

@@ -19,6 +19,12 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 platform/check_profile.py templates/internal-web
+      - name: Assemble and check candidate variants
+        run: |
+          python3 platform/assemble_starter.py static-web@1 "$RUNNER_TEMP/static-web"
+          python3 platform/check_profile.py "$RUNNER_TEMP/static-web" --composition static-web@1
+          python3 platform/assemble_starter.py internal-web-sql@1 "$RUNNER_TEMP/internal-web-sql"
+          python3 platform/check_profile.py "$RUNNER_TEMP/internal-web-sql" --composition internal-web-sql@1
       - run: python3 -m unittest discover -s platform/tests -v
 
   backend:

@@ -41,7 +41,7 @@ The first portal slice uses a public React SPA and a separate FastAPI resource r
 
 ## Profile model
 
-Frontend, backend, design, and data profiles are independently versioned and combined only through an explicit compatibility catalogue. A profile version groups its manifest, copyable template, local feedback checks, and conformance tests as one reviewed unit. The initial `internal-web@1` candidate composes React/Vite, FastAPI/Python, native CSS tokens, and no database; persistence profiles remain a separate decision.
+Frontend, backend, design, and data profiles are independently versioned and combined only through an explicit compatibility catalogue. A profile version groups its manifest, copyable template, local feedback checks, and conformance tests as one reviewed unit. The PoC limits the catalogue to three [starter compositions](../platform/README.md#starter-compositions): browser-only, full-stack without storage, and full-stack with Fabric SQL. The data-backed composition uses an application schema in a shared database per environment; it does not share the portal database or confer access to corporate data.
 
 The generated repository records the exact profile versions and source revisions used. Template tests copied to that repository are not the conformance suite and are not the trusted policy boundary. Profile updates are proposed and reviewed; they do not silently change existing applications.
 

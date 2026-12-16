@@ -1,0 +1,12 @@
+{
+  "id": "fabric-sql-schema@1",
+  "status": "candidate",
+  "database": "Microsoft Fabric SQL Database",
+  "persistentState": true,
+  "credentialsRequired": false,
+  "authentication": "Microsoft Entra managed identity",
+  "isolation": "Shared database per environment; schema and runtime permissions per application",
+  "dependencies": {
+    "mssql-python": "1.13.0"
+  }
+}

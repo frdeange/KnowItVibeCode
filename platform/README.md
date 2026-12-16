@@ -12,6 +12,25 @@ The platform defines how Build Studio selects, creates, and verifies generated a
 
 Files copied into a generated repository may provide developer feedback, but they are not the enforcement boundary. The platform must record which profile revisions were applied and reject unsupported or unverified combinations rather than silently choosing alternatives.
 
-The `internal-web@1` composition currently references candidate profiles `react-spa@1`, `fastapi-api@1`, `css-tokens@1`, and `no-database@1`. Their versions and requirements are based on the existing starter; the checker verifies exact direct dependency pins against both manifests and lockfiles, runtime/tool versions, container image digests, and required CSS features.
+## Starter compositions
+
+| Candidate | Select when | Runtime |
+| --- | --- | --- |
+| [`static-web@1`](./static-web.json) | Everything runs in the browser, with no secrets, application backend, or shared data. | React/Vite and CSS tokens, served by unprivileged Nginx. |
+| [`internal-web@1`](./internal-web.json) | Server-side logic is required but the app does not own persistent data. | React/Vite, CSS tokens and Python/FastAPI. |
+| [`internal-web-sql@1`](./internal-web-sql.json) | The app needs shared or durable data of its own. | The full-stack starter plus a schema in Fabric SQL Database. |
+
+Request platform review if none fits or a corporate data source needs to be authorized. The SQL profile does not grant access to existing corporate data. Preview and persistent data use separate shared databases; neither is the portal database. The platform owns schema provisioning and cleanup, and the application's identity is scoped to its own schema.
+
+The base at `templates/internal-web` remains runnable on its own. The static and SQL directories contain only variant-specific files. Assemble a candidate from the tracked files in the platform checkout into a new directory, then run its README checks:
+
+```text
+python platform/assemble_starter.py static-web@1 ./review-static
+python platform/check_profile.py ./review-static --composition static-web@1
+python platform/assemble_starter.py internal-web-sql@1 ./review-sql
+python platform/check_profile.py ./review-sql --composition internal-web-sql@1
+```
+
+The checker verifies exact direct dependency pins against both manifests and lockfiles, runtime/tool versions, container image digests, and required CSS features. The local assembler is for reviewing candidates, not an authorized bootstrap workflow.
 
 These are candidates, not approved profiles, and are not wired to the active portal. Review the starter and its conformance checks before approval or adding it to the factory's approved profile catalog. Add a directory when it contains a concrete implementation, contract, or tested profile; avoid placeholder services and unversioned templates.

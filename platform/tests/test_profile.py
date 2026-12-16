@@ -128,3 +128,62 @@ class ProfileTests(unittest.TestCase):
         result = self.check()
         self.assertEqual(result.returncode, 2)
         self.assertIn("pyproject.toml", result.stderr)
+
+
+class CompositionTests(unittest.TestCase):
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.parent = Path(directory.name)
+
+    def assemble(self, composition: str) -> Path:
+        target = self.parent / composition
+        result = subprocess.run(
+            [sys.executable, str(PLATFORM / "assemble_starter.py"), composition, str(target)],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return target
+
+    def check(self, target: Path, composition: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                str(PLATFORM / "check_profile.py"),
+                str(target),
+                "--composition",
+                composition,
+            ],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+
+    def test_static_starter_has_no_application_backend(self) -> None:
+        target = self.assemble("static-web@1")
+        self.assertFalse((target / "frontend" / "vite.config.ts").exists())
+        self.assertFalse((target / "frontend" / "src" / "health.ts").exists())
+        result = self.check(target, "static-web@1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        (target / "backend").mkdir()
+        result = self.check(target, "static-web@1")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("unexpected backend input: backend", result.stderr)
+
+    def test_sql_starter_requires_its_data_profile(self) -> None:
+        target = self.assemble("internal-web-sql@1")
+        result = self.check(target, "internal-web-sql@1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        result = self.check(target, "internal-web@1")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("mssql-python is not approved", result.stderr)
+
+        (target / "migrations" / "001_starter_probe.sql").unlink()
+        result = self.check(target, "internal-web-sql@1")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("required starter input is missing: migrations/001_starter_probe.sql", result.stderr)
