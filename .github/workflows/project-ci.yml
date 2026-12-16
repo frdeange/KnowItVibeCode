@@ -1,0 +1,70 @@
+name: Project CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    name: Platform profile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: python3 platform/check_profile.py templates/internal-web
+      - run: python3 -m unittest discover -s platform/tests -v
+
+  backend:
+    name: Portal backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: portal/backend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libltdl7 libkrb5-3 libgssapi-krb5-2
+      - name: Install Python dependencies
+        run: |
+          python -m pip --isolated install --index-url https://pypi.org/simple --group dev .
+          python -m pip check
+      - run: ruff check .
+      - run: python -m pytest
+
+  frontend:
+    name: Portal frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: portal/frontend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - name: Type-check and build with synthetic Entra IDs
+        env:
+          AZURE_TENANT_ID: "00000000-0000-4000-8000-000000000001"
+          ENTRA_PORTAL_CLIENT_ID: "00000000-0000-4000-8000-000000000002"
+          ENTRA_API_CLIENT_ID: "00000000-0000-4000-8000-000000000003"
+        run: npm run build

@@ -57,7 +57,7 @@ Pilot authorization is evaluated by the API from the signed access token. A miss
 ## Change workflow
 
 1. Open an issue using the relevant feature, bug, technical task, or decision form.
-2. Make a focused change on a branch and link its issue in the pull request.
+2. Make focused commits that reference the issue. During the pilot, publish directly to `main` when authorized; a pull request is not required for this repository's current workflow. This does not change independent checks for generated application repositories.
 3. Describe scope, observable acceptance criteria, risks, and the checks performed.
 4. Update directly related documentation and decision records.
 5. Require the appropriate owner review for platform, security, profile, and deployment-policy changes.
@@ -67,6 +67,8 @@ Pilot authorization is evaluated by the API from the signed access token. A miss
 Choose checks that prove the behavior introduced by the change. For implementation work, use the repository's selected formatter, linter, type checker, tests, and build once those tools have been chosen and documented. Do not report a check as successful if it did not run or if it validated only a proxy for the requirement.
 
 For the initial portal, run `uv run pytest` and `uv run ruff check .` from `portal\backend`, and `npm run build` from `portal\frontend`. Browser-based verification of real sign-in also requires an authorized pilot user and an unauthorized user.
+
+Project CI runs on `main` pushes, pull requests, and manual dispatch. It checks the portal with Python 3.13 and Node.js 24 and validates the checked-in starter against its profile. GitHub-hosted runners use public PyPI and npm; local policy may still require an approved package mirror. The frontend build uses synthetic Entra identifiers. CI does not access Azure or deploy, and a post-push result is not a pre-merge gate.
 
 ## Decisions
 
