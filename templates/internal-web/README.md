@@ -40,14 +40,14 @@ In that environment run the other Python tools with `.venv`'s Python directly in
 
 ## Container
 
-From this directory, with a Docker engine:
+From this directory, with Docker or Podman (replace `docker` with `podman` if installed):
 
 ```text
 docker build --tag knowit-web:local .
 docker run --rm --publish 127.0.0.1:8000:8000 knowit-web:local
 ```
 
-The final image uses Python on Alpine, with no Node runtime or pip. It serves the compiled UI and `/api/health` as a non-root user. When refreshing the Python base digest, review the explicit Alpine security-package pins alongside it and scan the resulting image.
+The final image uses Python on Alpine, with no Node runtime or pip. It serves the compiled UI and `/api/health` as a non-root user. Alpine's package repositories can retire an exact package revision even when the base image digest is unchanged. If a pinned revision is no longer available, review its replacement, rebuild, and scan the resulting image.
 
 For a network that requires corporate package mirrors, pass the approved npm and pip configuration files to BuildKit as secrets instead of copying them into the build context:
 
