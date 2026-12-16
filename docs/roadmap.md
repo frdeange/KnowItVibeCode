@@ -14,7 +14,7 @@ Establish partner design direction, information architecture and accessibility; 
 
 ## 2. Governed portal foundation
 
-Implement durable per-user conversations/projects, transactional quotas and permission-filtered duplicate detection. A strong match blocks creation until reuse or approved exception; failed search is pending. Exercise two users and concurrency.
+Implement durable per-user conversations/projects, transactional quotas and permission-filtered duplicate detection. A relevant match pauses discovery until the employee chooses reuse or records a reason to continue separately; failed search remains pending. Exercise two users and concurrency.
 
 ## 3. Real application creation
 
@@ -33,5 +33,5 @@ Demonstrate the [cube scenario](../platform/cube-demo.md), an iteration, duplica
 - Corporate GitHub organization and platform admin for independent checks, GitHub App and org policies.
 - Entra registrations, roles and Azure resource owners; approval of Foundry reuse and exact subscription/resource boundaries.
 - Preview isolation, networking, budgets, data handling, retention and operational ownership.
-- User-facing request-access and exception-approval UX; production rollout and external integrations are out of scope.
+- User-facing request-access and platform-policy exception UX; production rollout and external integrations are out of scope.
 - SDK worker licensing/authentication, PR behavior and usage attribution must be proven, not inferred.
