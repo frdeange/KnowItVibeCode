@@ -52,6 +52,20 @@ browser session storage, and the most recent 50 saved ideas can be reopened. The
 stops after the first reply: the similar-app check, later turns, confirmation, and a deletion
 policy are not implemented. A response is not an approval.
 
+The [catalog migration](../portal/backend/migrations/003_create_vibeforge_catalog.sql)
+is separate from private drafts. Trusted catalog publishers, not employees or the intake
+agent, are responsible for supplying reviewed titles and summaries and managing discovery
+grants. Only published entries are discoverable: organization-wide within their tenant,
+or restricted to the owner and explicitly granted users. Discovery does not grant access to
+the underlying application. The future search backend must supply the validated tenant and
+user to `dbo.VibeForgeDiscoverableCatalog` before ranking; the function is not a substitute
+for API authentication or a permission boundary for direct SQL users. Group grants, the
+publisher workflow, embeddings and ranking are not wired yet.
+The [opt-in catalog smoke test](../portal/backend/tests/sql/catalog_visibility.sql) requires the
+migration and an authorized SQL connection. Run it with `sqlcmd -b -i` against the
+transactional portal database using the isolated Entra CLI profile. It uses only synthetic
+entries and rolls back its transaction.
+
 In separate PowerShell terminals:
 
 ```powershell
