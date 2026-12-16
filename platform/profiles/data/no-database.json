@@ -1,6 +1,6 @@
 {
   "id": "no-database@1",
-  "status": "candidate",
+  "status": "approved",
   "database": null,
   "persistentState": false,
   "credentialsRequired": false

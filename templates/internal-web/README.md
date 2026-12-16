@@ -1,6 +1,6 @@
 # Internal web application starter
 
-This runnable example is the `internal-web@1` candidate composition: `react-spa@1`, `fastapi-api@1`, `css-tokens@1`, and `no-database@1`. It uses React 19.2, TypeScript 6.0 and Vite 8 with a Python 3.13 / FastAPI API. Styling uses native CSS custom properties, with light/dark themes and visible keyboard focus. No database or credentials are required. The home page lets you verify the browser-to-API connection. These profiles are not approved for generated applications yet.
+This runnable example is the `internal-web@1` composition: `react-spa@1`, `fastapi-api@1`, `css-tokens@1`, and `no-database@1`. It uses React 19.2, TypeScript 6.0 and Vite 8 with a Python 3.13 / FastAPI API. Styling uses native CSS custom properties, with light/dark themes and visible keyboard focus. No database or credentials are required. The home page lets you verify the browser-to-API connection. This composition is approved for the PoC; repository bootstrap and deployment remain separate steps.
 
 ## Run and check locally
 
@@ -59,6 +59,6 @@ Both secrets are optional. The image build verifies the hashes exported from `uv
 
 ## Repository checks
 
-The included Actions workflow checks formatting, lint, typing, tests, build, secrets and dependencies. Trivy also checks the candidate container image. Severe results or tool failures fail CI; lower severity vulnerabilities remain visible in the report. An independently administered required merge gate and deployment scan must be configured by the platform team when provisioning the repository; this workflow alone is not that gate.
+The included Actions workflow checks formatting, lint, typing, tests, build, secrets and dependencies. Trivy also checks the container image. Severe results or tool failures fail CI; lower severity vulnerabilities remain visible in the report. An independently administered required merge gate and deployment scan must be configured by the platform team when provisioning the repository; this workflow alone is not that gate.
 
 Dependabot proposes dependency changes; it does not authorize them. Configure `.github/CODEOWNERS` with the actual team during provisioning. Platform changes (including new major versions or modifications to CI and deployment settings) require the platform team's review.

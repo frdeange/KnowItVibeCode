@@ -1,6 +1,6 @@
 {
   "id": "css-tokens@1",
-  "status": "candidate",
+  "status": "approved",
   "approach": "Native CSS custom properties with no CSS framework or component library",
   "requiredFeatures": [
     "css-custom-properties",

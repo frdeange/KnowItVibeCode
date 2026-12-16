@@ -1,6 +1,6 @@
 {
   "id": "react-spa@1",
-  "status": "candidate",
+  "status": "approved",
   "runtime": {
     "node": "24.23.0"
   },

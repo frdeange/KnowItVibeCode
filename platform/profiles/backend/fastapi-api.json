@@ -1,6 +1,6 @@
 {
   "id": "fastapi-api@1",
-  "status": "candidate",
+  "status": "approved",
   "runtime": {
     "python": "3.13.18",
     "uv": "0.11.17"

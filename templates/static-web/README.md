@@ -1,6 +1,6 @@
 # Browser-only application starter
 
-`static-web@1` is a candidate composition for applications that run in the browser and need neither server-side logic nor shared persistence. The production container serves the compiled SPA on port 8080. It has no application API and requires no credentials.
+`static-web@1` is approved for the PoC for applications that run in the browser and need neither server-side logic nor shared persistence. The production container serves the compiled SPA on port 8080. It has no application API and requires no credentials. Repository bootstrap and deployment remain separate steps.
 
 Use the exact Node version in `.node-version`:
 

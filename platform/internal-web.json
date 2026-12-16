@@ -1,6 +1,6 @@
 {
   "id": "internal-web@1",
-  "status": "candidate",
+  "status": "approved",
   "frontendProfile": "react-spa@1",
   "backendProfile": "fastapi-api@1",
   "designProfile": "css-tokens@1",

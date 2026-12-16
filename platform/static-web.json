@@ -1,6 +1,6 @@
 {
   "id": "static-web@1",
-  "status": "candidate",
+  "status": "approved",
   "frontendProfile": "react-spa@1",
   "backendProfile": null,
   "designProfile": "css-tokens@1",
