@@ -14,7 +14,12 @@ export default defineConfig(({ mode }) => {
   }
   return {
     plugins: [react()],
-    define: { __ENTRA_CONFIG__: JSON.stringify(config) },
+    define: {
+      __ENTRA_CONFIG__: JSON.stringify(config),
+      __SYNTHETIC_INTAKE_ENABLED__: JSON.stringify(
+        (process.env.VIBEFORGE_SYNTHETIC_INTAKE_UI ?? env.VIBEFORGE_SYNTHETIC_INTAKE_UI) === "true",
+      ),
+    },
     server: { proxy: { "/api": "http://127.0.0.1:8000" } },
   };
 });

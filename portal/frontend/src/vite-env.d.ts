@@ -5,3 +5,5 @@ declare const __ENTRA_CONFIG__: {
   clientId: string;
   apiClientId: string;
 };
+
+declare const __SYNTHETIC_INTAKE_ENABLED__: boolean;

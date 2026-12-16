@@ -3,7 +3,7 @@ import {
   PublicClientApplication,
   type AccountInfo,
 } from "@azure/msal-browser";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 const config = __ENTRA_CONFIG__;
 const scopes = [`api://${config.apiClientId}/access_as_user`];
@@ -35,6 +35,17 @@ type ProjectsState =
   | { kind: "loading" }
   | { kind: "ready"; projects: Project[] }
   | { kind: "error"; message: string };
+
+type ConversationSummary = {
+  id: string;
+  created_at: string;
+  updated_at: string;
+};
+
+type Conversation = ConversationSummary & {
+  version: number;
+  messages: { role: "user" | "assistant"; content: string }[];
+};
 
 function Logo() {
   return (
@@ -94,6 +105,165 @@ function initializeSession(): Promise<State> {
     return checkAccess(account);
   })();
   return startup;
+}
+
+function Intake({ account }: { account: AccountInfo }) {
+  const draftKey = `vibeforge.synthetic-idea.${account.homeAccountId}`;
+  const [idea, setIdea] = useState(() => sessionStorage.getItem(draftKey) ?? "");
+  const [drafts, setDrafts] = useState<ConversationSummary[] | null>(null);
+  const [conversation, setConversation] = useState<Conversation | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [listError, setListError] = useState("");
+
+  const loadDrafts = useCallback(async () => {
+    try {
+      const response = await apiRequest(account, "/api/conversations");
+      if (!response) return;
+      if (!response.ok) throw new Error("Unable to load drafts.");
+      const results: ConversationSummary[] = await response.json();
+      setDrafts(results);
+      setListError("");
+    } catch {
+      setListError("We couldn't load your saved ideas. Please try again.");
+    }
+  }, [account]);
+
+  useEffect(() => {
+    void loadDrafts();
+  }, [loadDrafts]);
+
+  function changeIdea(value: string) {
+    setIdea(value);
+    if (value) sessionStorage.setItem(draftKey, value);
+    else sessionStorage.removeItem(draftKey);
+  }
+
+  async function loadConversation(id: string): Promise<Conversation | undefined> {
+    const response = await apiRequest(account, `/api/conversations/${id}`);
+    if (!response) return undefined;
+    if (!response.ok) throw new Error("Unable to load the idea.");
+    const saved: Conversation = await response.json();
+    setConversation(saved);
+    return saved;
+  }
+
+  async function openConversation(id: string) {
+    setBusy(true);
+    setError("");
+    try {
+      await loadConversation(id);
+    } catch {
+      setError("We couldn't open that idea. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function requestReply(saved: Conversation) {
+    const response = await apiRequest(account, `/api/conversations/${saved.id}/first-reply`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ version: saved.version }),
+    });
+    if (!response) return;
+    if (response.status === 409) {
+      const latest = await loadConversation(saved.id);
+      if (!latest || latest.messages.length === 1) {
+        setError("This idea changed. Review it and try again.");
+      }
+      return;
+    }
+    if (!response.ok) {
+      setError("The assistant couldn't reply. Your idea is saved; you can retry.");
+      return;
+    }
+    const updated: Conversation = await response.json();
+    setConversation(updated);
+    await loadDrafts();
+  }
+
+  async function startIdea(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!idea.trim()) {
+      setError("Enter an idea before continuing.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const response = await apiRequest(account, "/api/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idea }),
+      });
+      if (!response) return;
+      if (!response.ok) throw new Error("Unable to save the idea.");
+      const saved: Conversation = await response.json();
+      setConversation(saved);
+      changeIdea("");
+      await loadDrafts();
+      await requestReply(saved);
+    } catch {
+      setError("We couldn't finish saving or contacting the assistant. Check saved ideas before retrying.");
+      await loadDrafts();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function retryReply() {
+    if (!conversation) return;
+    setBusy(true);
+    setError("");
+    try {
+      const latest = await loadConversation(conversation.id);
+      if (latest?.messages.length === 1) await requestReply(latest);
+    } catch {
+      setError("We couldn't contact the assistant. Your saved idea is unchanged; try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <section id="intake" className="intake" aria-labelledby="intake-title" tabIndex={-1}>
+    <div className="section-heading">
+      <div><h2 id="intake-title">Start with an idea</h2><p>Synthetic test content only.</p></div>
+      {conversation && <button className="button compact" disabled={busy} onClick={() => { setConversation(null); setError(""); }}>New idea</button>}
+    </div>
+    {!conversation && <form className="project-form" onSubmit={(event) => void startIdea(event)}>
+      <label htmlFor="idea-input">What would you like to improve?</label>
+      <textarea id="idea-input" value={idea} onChange={(event) => changeIdea(event.target.value)} maxLength={4000} rows={4} required />
+      <p className="intake-note">Use fictional information only. Unsent text stays in this browser session.</p>
+      <div className="form-actions"><button className="button primary" disabled={busy} type="submit">{busy ? "Working…" : "Save and ask"}</button></div>
+    </form>}
+    {conversation && <div className="conversation">
+      <ol aria-label="Conversation">
+        {conversation.messages.map((message, index) => <li className={`conversation-message ${message.role}`} key={index}>
+          <strong>{message.role === "user" ? "You" : "Assistant"}</strong>
+          <p>{message.content}</p>
+        </li>)}
+      </ol>
+      {conversation.messages.length === 1
+        ? <button className="button compact" disabled={busy} onClick={() => void retryReply()}>{busy ? "Working…" : "Retry assistant reply"}</button>
+        : <p className="intake-note">Your idea is saved. Further discussion will be available after the similar-app check is implemented.</p>}
+    </div>}
+    {error && <p className="form-error" role="alert">{error}</p>}
+    <div className="drafts">
+      <h3>Saved ideas</h3>
+      <p className="intake-note">Your 50 most recently updated ideas.</p>
+      {listError && <p className="form-error" role="alert">{listError} <button className="button compact" onClick={() => void loadDrafts()}>Try again</button></p>}
+      {!drafts && !listError && <p className="intake-note">Loading…</p>}
+      {drafts?.length === 0 && <p className="intake-note">No saved ideas yet.</p>}
+      {drafts && drafts.length > 0 && <ul>
+        {drafts.map((draft) => <li key={draft.id}>
+          <button className="button compact" disabled={busy} onClick={() => void openConversation(draft.id)}>
+            Open idea · {new Date(draft.updated_at).toLocaleString()}
+          </button>
+        </li>)}
+      </ul>}
+    </div>
+  </section>;
 }
 
 export default function App() {
@@ -235,7 +405,9 @@ export default function App() {
             <div className="feature-label">THINK IT. SHAPE IT. MAKE IT.</div>
             <h2>Big ideas start <em>small.</em></h2>
             <p>Turn an everyday challenge into something useful, with the right support along the way.</p>
-            <button className="button feature-button" onClick={() => setFormOpen(true)}>Start a project <span aria-hidden="true">↗</span></button>
+            <button className="button feature-button" onClick={() => __SYNTHETIC_INTAKE_ENABLED__ ? document.getElementById("intake")?.focus() : setFormOpen(true)}>
+              {__SYNTHETIC_INTAKE_ENABLED__ ? "Start with an idea" : "Start a project"} <span aria-hidden="true">↗</span>
+            </button>
           </div>
           <div className="feature-art" aria-hidden="true">
             <div className="art-disc" />
@@ -244,6 +416,7 @@ export default function App() {
             <div className="art-note">✦ &nbsp; What if?</div>
           </div>
         </section>
+        {__SYNTHETIC_INTAKE_ENABLED__ && <Intake key={state.account.homeAccountId} account={state.account} />}
         <section className="projects" aria-labelledby="projects-title">
           <div className="section-heading">
             <div><h2 id="projects-title">My projects</h2><p>Your ideas, all in one place.</p></div>

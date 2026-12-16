@@ -36,6 +36,22 @@ The command verifies that the active Azure CLI tenant and subscription match `.e
 
 Before using project creation, apply `portal/backend/migrations/001_create_vibeforge_projects.sql` once to the configured Fabric SQL Database. It creates the owner-scoped project table and the index used by the private project list; the migration can be safely rerun.
 
+The candidate conversation API uses `portal/backend/migrations/002_create_vibeforge_conversations.sql`
+in the same portal database. Until privacy, retention, and access to Fabric's mirrored OneLake
+data are agreed, use synthetic content only. The first-reply endpoint is disabled by default.
+For local synthetic tests only, set `VIBEFORGE_FOUNDRY_INTAKE_ENABLED=true`,
+`FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_INTAKE_AGENT_NAME`, `FOUNDRY_INTAKE_AGENT_VERSION`,
+and `FOUNDRY_AUTH_MODE=azure-cli`, and use the isolated Azure CLI profile described above.
+The backend sends the saved first user message to the specified agent version with
+`store: false` and persists a validated response; failures leave the draft intact. The
+optional `FOUNDRY_MANAGED_IDENTITY_CLIENT_ID` selects a user-assigned managed identity
+when `FOUNDRY_AUTH_MODE=managed-identity`. Real-user access requires a separate privacy and
+identity review. To expose the first-turn test interface locally, also set
+`VIBEFORGE_SYNTHETIC_INTAKE_UI=true` and restart Vite. Its unsent synthetic idea is kept in
+browser session storage, and the most recent 50 saved ideas can be reopened. The interface
+stops after the first reply: the similar-app check, later turns, confirmation, and a deletion
+policy are not implemented. A response is not an approval.
+
 In separate PowerShell terminals:
 
 ```powershell

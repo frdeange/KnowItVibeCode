@@ -4,8 +4,10 @@ version = "0.1.0"
 description = "VibeForge portal API"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    "azure-identity>=1.19,<2",
     "cryptography>=44,<49",
     "fastapi>=0.115,<1",
+    "httpx>=0.28,<1",
     "mssql-python>=1,<2",
     "pyjwt>=2.10,<3",
     "python-dotenv>=1,<2",
@@ -14,7 +16,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "httpx>=0.28,<1",
     "pytest>=8,<10",
     "ruff>=0.11,<1",
 ]
