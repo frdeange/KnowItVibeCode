@@ -1,29 +1,29 @@
 # KnowIt Build Studio
 
-An enterprise-governed application creation portal: an employee describes a workplace challenge, an AI scope assistant clarifies it, and an isolated development agent builds a reviewable application using organizational standards.
+KnowIt Build Studio helps employees turn a business challenge into an application through a guided AI-assisted workflow. The platform captures a confirmed brief, selects approved technology profiles, creates a separate application repository, and validates the result against organization standards.
 
-> **Pilot in progress, not an end-to-end product.** A real, local multi-turn scoping conversation runs against an Azure Foundry model. Application creation, employee history, duplicate detection, quotas, live GitHub integration, previews and approval are not yet integrated.
+This repository is the source for Build Studio itself: its portal, platform capabilities, infrastructure definitions, and documentation. Applications created by Build Studio belong in their own GitHub repositories and runtime environments.
 
-## Documentation
+## Repository map
 
-- [Product vision, experience and acceptance criteria](docs/product.md)
-- [Architecture and delivery boundaries](docs/architecture.md)
-- [Azure infrastructure and secure shared-resource contract](docs/azure-infrastructure.md)
-- [Roadmap and implementation status](docs/roadmap.md)
-- [How to run the portal and local chat](portal/README.md)
-- [Approved application starter and checks](templates/internal-web/README.md)
-- [Platform-owned GitHub gate](platform/github/README.md)
-- [Cube pilot acceptance criteria](platform/cube-demo.md)
+| Path | Purpose |
+| --- | --- |
+| [`portal/`](./portal/README.md) | The user and reviewer experience |
+| [`platform/`](./platform/README.md) | Application profiles, generation, and trusted validation |
+| [`infra/`](./infra/README.md) | Runtime environments and infrastructure boundaries |
+| [`docs/`](./docs/product.md) | Product, architecture, development guidance, and decisions |
+| [`.github/`](./.github/) | Issue forms and the label catalogue |
 
-The [issue tracker](https://github.com/frdeange/KnowItVibeCode/issues) is the actionable backlog; this documentation records product intent and architecture decisions. Project content is English.
+## Current stage
 
-## Repository boundaries
+The first portal slice uses React and FastAPI with Microsoft Entra ID pilot access. The portal runs on Azure Container Apps and stores private project drafts in a transactional Fabric SQL Database. The conversational intake, catalog search, automated repository generation, previews, and persistent publication are not part of this deployment.
 
-- `portal/`: portal frontend and API; the Foundry scope chat is separate from the planned development executor.
-- `templates/internal-web/`: versioned application starter and developer checks.
-- `platform/`: engineering profile, policy validator and proposed independently owned GitHub workflow.
-- `docs/`: product, architecture, infrastructure and delivery roadmap.
+The proof of concept assumes generated application repositories are public, while the conversation and unconfirmed drafts remain private. Only content explicitly reviewed and confirmed for publication may be sent to a generated repository. Preview deployments are temporary and isolated; persistent deployments require a separate approval and runtime boundary.
 
-No Azure resources are deployed by this repository. A test Foundry model is used only for the local scope-chat proof of concept; its suitability as a shared pilot dependency is unapproved. No GitHub ruleset is active merely because workflow files exist.
+## Start here
 
-This repository is public. The local source video and environment files are excluded from Git. Do not commit access codes, tokens, credentials, private customer data, deployment-specific configuration or generated application contents.
+1. Read the [product definition](./docs/product.md) and [architecture](./docs/architecture.md).
+2. Review [development conventions](./docs/development.md) before proposing changes.
+3. Use the issue forms in [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/) to capture work and decisions.
+
+See the [development guide](./docs/development.md) for local portal commands and [infrastructure](./infra/README.md) for deployment boundaries.

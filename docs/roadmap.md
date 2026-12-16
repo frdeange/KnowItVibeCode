@@ -5,9 +5,8 @@ The [issue tracker](https://github.com/frdeange/KnowItVibeCode/issues) is the ac
 ## 0. Foundation — partially implemented
 
 - Starter, pinned engineering profile, policy validator and candidate platform workflow exist and were locally tested. GitHub organization enforcement is not active.
-- Scope conversation calls Foundry locally with a short-lived access-code harness and produces a proposed brief. It is not a coding agent.
-- Entra token verification and SPA sign-in code exist, but actual registrations and a complete signed-in test are pending.
-- A separate offline prototype uses sample catalog data and browser storage; it is not the live portal.
+- The previous prototype explored local Foundry intake; it is not part of the deployed portal. Track the active integration in [#20](https://github.com/frdeange/KnowItVibeCode/issues/20).
+- The portal is deployed to Azure Container Apps. Pilot sign-in, anonymous denial and draft persistence in Fabric SQL were verified. The full identity and data lifecycle criteria remain open in [#3](https://github.com/frdeange/KnowItVibeCode/issues/3) and [#4](https://github.com/frdeange/KnowItVibeCode/issues/4).
 
 ## 1. Product and UX foundation
 
@@ -19,7 +18,7 @@ Implement durable per-user conversations/projects, transactional quotas and perm
 
 ## 3. Real application creation
 
-Validate a single isolated Copilot SDK + Foundry BYOK development worker against a real scoped GitHub App, issue-linked PR, independent required checks and observable usage. On confirmed scope and duplicate clearance, provision private repo + parent/task issues and show real progress.
+Validate an isolated development worker against a scoped GitHub App, issue-linked PR, independent required checks and observable usage. For public MVP repositories, publish only explicitly reviewed and confirmed content after duplicate clearance.
 
 ## 4. Preview and approval
 

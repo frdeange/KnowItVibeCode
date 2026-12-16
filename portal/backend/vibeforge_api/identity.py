@@ -1,18 +1,9 @@
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
-from enum import StrEnum
 from uuid import UUID
 
 import jwt
-
-DELEGATED_SCOPE = "access_as_user"
-
-
-class Role(StrEnum):
-    CREATOR = "Creator"
-    REVIEWER = "Reviewer"
-    PLATFORM_OWNER = "PlatformOwner"
 
 
 @dataclass(frozen=True)
@@ -20,12 +11,11 @@ class EntraSettings:
     tenant_id: UUID
     api_client_id: UUID
     portal_client_id: UUID
+    pilot_group_id: UUID
 
     def __post_init__(self) -> None:
         if self.api_client_id == self.portal_client_id:
-            raise ValueError(
-                "The portal and API must use separate Entra registrations."
-            )
+            raise ValueError("The portal and API require separate app registrations.")
 
     @classmethod
     def from_env(cls) -> "EntraSettings":
@@ -33,6 +23,7 @@ class EntraSettings:
             tenant_id=UUID(os.environ["AZURE_TENANT_ID"]),
             api_client_id=UUID(os.environ["ENTRA_API_CLIENT_ID"]),
             portal_client_id=UUID(os.environ["ENTRA_PORTAL_CLIENT_ID"]),
+            pilot_group_id=UUID(os.environ["VIBEFORGE_PORTAL_PILOT_GROUP_ID"]),
         )
 
     @property
@@ -44,32 +35,21 @@ class EntraSettings:
         return jwt.PyJWKClient(url, timeout=5).get_signing_keys
 
 
-@dataclass(frozen=True)
-class Employee:
-    tenant_id: UUID
-    object_id: UUID
-    roles: tuple[Role, ...]
-
-
 class PortalAccessDenied(Exception):
-    """The token is valid but does not authorize an employee in this portal."""
+    """A valid token does not grant pilot access."""
 
 
 def identify_employee(
     token: str, settings: EntraSettings, signing_keys: Callable[[], list[jwt.PyJWK]]
-) -> Employee:
+) -> UUID:
     header = jwt.get_unverified_header(token)
     kid = header.get("kid")
     if header.get("alg") != "RS256" or not isinstance(kid, str) or not kid:
         raise jwt.InvalidTokenError("Unsupported signing key.")
 
-    # Use the cached set; an unrecognized kid must not force a network refresh.
+    # Do not refresh the key set on every unknown kid.
     key = next(
-        (
-            key
-            for key in signing_keys()
-            if key.key_id == kid and key.algorithm_name == "RS256"
-        ),
+        (key for key in signing_keys() if key.key_id == kid and key.algorithm_name == "RS256"),
         None,
     )
     if key is None:
@@ -86,27 +66,22 @@ def identify_employee(
     )
     if claims.get("ver") != "2.0" or claims.get("tid") != str(settings.tenant_id):
         raise jwt.InvalidTokenError("Unexpected token version or tenant.")
-    oid = claims.get("oid")
-    if not isinstance(oid, str):
-        raise jwt.InvalidTokenError("Missing employee object ID.")
     try:
-        employee_id = UUID(oid)
-    except ValueError as error:
+        employee_id = UUID(claims["oid"])
+    except (KeyError, ValueError, TypeError, AttributeError) as error:
         raise jwt.InvalidTokenError("Invalid employee object ID.") from error
 
     scope = claims.get("scp")
+    groups = claims.get("groups")
     if (
         claims.get("idtyp") == "app"
         or claims.get("azp") != str(settings.portal_client_id)
         or not isinstance(scope, str)
-        or DELEGATED_SCOPE not in scope.split()
+        or "access_as_user" not in scope.split()
+        or "_claim_names" in claims
+        or "hasgroups" in claims
+        or not isinstance(groups, list)
+        or str(settings.pilot_group_id) not in groups
     ):
         raise PortalAccessDenied()
-
-    assignments = claims.get("roles")
-    roles = tuple(
-        role for role in Role if isinstance(assignments, list) and role in assignments
-    )
-    if not roles:
-        raise PortalAccessDenied()
-    return Employee(settings.tenant_id, employee_id, roles)
+    return employee_id

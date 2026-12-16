@@ -1,46 +1,45 @@
-# Product vision and experience
+# Product definition
 
-## The problem
+## Purpose
 
-Employees can prototype software rapidly, but isolated prototypes may duplicate existing solutions, use unsupported technology, expose sensitive data or bypass corporate review. The aim is to retain the speed and approachability of conversational creation while giving the platform team enforceable standards, traceability and controlled deployment.
+KnowIt Build Studio helps an employee turn a business challenge into an application through a guided AI-assisted workflow. It combines natural-language discovery with approved technology profiles, independent validation, and governed delivery.
 
-The experience reference illustrates a challenge, a conversation that clarifies requirements, visible activity, a repository and a running preview. It is not evidence of implementation or permission to copy assets. Establish a partner-approved design system; obtain approved logo, fonts, colors and accessibility requirements before applying branded assets.
+The employee begins with a challenge, not a framework choice or deployment request. The agent helps identify the intended users, process, data, integrations, and constraints, then produces a structured brief for the employee to review and confirm.
 
-## Users
+## Core journey
 
-- **Creator:** signs in, describes the problem, clarifies scope, chooses reuse when appropriate, follows development, tries a preview and requests publication.
-- **Reviewer:** receives publication and exception requests, reviews evidence and records a decision. A creator cannot approve their own publication.
-- **Platform owner:** defines approved profiles, templates, resource bindings, limits, controls and exceptions.
-- **Development executor:** an isolated technical identity, not an employee, that works only within an authorized job and project.
+1. **Sign in:** only authorized users can access the portal, using Microsoft Entra ID.
+2. **Describe:** the employee explains the challenge in their own words.
+3. **Clarify:** the agent asks questions and drafts a structured brief; it does not choose privileged infrastructure or approve its own work.
+4. **Check for similar projects:** the portal suggests how to use a relevant existing project, or lets the employee explain why the proposed application is different.
+5. **Confirm:** the employee reviews exactly what may be shared. Draft conversation remains private.
+6. **Select:** deterministic platform logic chooses a supported profile combination. Unsupported needs require an explicit review or exception.
+7. **Create:** a limited service creates a separate application repository from an immutable profile revision and sends only confirmed content.
+8. **Build and validate:** an agent contributes through a branch or pull request; trusted platform checks validate the candidate independently of editable repository instructions.
+9. **Preview:** the employee can inspect a temporary deployment in the portal's Azure Container Apps environment. It runs as a separate app. The proof-of-concept default lifetime is 24 hours, subject to policy.
+10. **Publish:** a separate request must be approved by an authorized IT administrator before the validated application is deployed to a separate Azure Container Apps environment.
 
-## Intended journey
+## Persistent deployment approval
 
-1. **Enter and resume.** Sign in with the corporate Entra tenant. See privately owned attempts, including drafts and prior decisions. Quotas are server-enforced per immutable tenant and user IDs.
-2. **Describe and clarify.** Start with a challenge in a chat. The scope assistant asks targeted follow-up questions, responds to the employee's answers and proposes a goal and testable acceptance criteria. The user can correct and confirm the brief. The scope assistant is distinct from the coding agent.
-3. **Avoid duplication.** Search an authorized, discoverable catalog using keyword and semantic matching on approved summaries. Explain matches and offer reuse, resume or request access. Strong matches prevent creation unless a reviewer approves a justified exception. An unavailable search is explicitly pending, not “no match.” Never expose private drafts.
-4. **Build within the standard.** Resolve the `internal-web@1` engineering profile, provision a private GitHub repository, create a parent issue and linked, actionable task issues, then dispatch approved, dependency-ready work. Show planned, running, PR, check and merged states separately.
-5. **Preview.** Deliver an authenticated, isolated Azure preview built from verified changes. It lasts 24 hours, warns before expiry and can be recreated subject to quota. It contains no production secrets or data.
-6. **Approve publication.** A separate reviewer sees the owner, target, resource plan, policy/template versions, checks and image digest. Only an explicit approval permits publishing the same validated image digest to a separate corporate **demo** target. Denial blocks release; material changes require another decision. Inform the creator and retain an audit trail.
+The approval for a persistent deployment is independent of the preview: an employee can review a temporary preview without this approval. The intended experience is to notify an IT administrator in Teams and allow them to approve or reject directly from a message card.
 
-## Pilot demo
+The request should show the project description, creator, estimated costs, and any requested application lifetime or retirement date. The administrator should also be able to inspect the relevant project information before deciding. Estimates are indicative, and unavailable information must be shown as such.
 
-The pilot challenge is an interactive cube application: users draw 3D cubes with the mouse, select one and rotate it. [Its detailed acceptance criteria](../platform/cube-demo.md) define the demonstrable result. The demo must go from signed-in conversation to a functioning preview and a subsequent user-requested iteration; it must also show a duplicate decision, a policy violation blocked outside the chat, and separate publication approval.
+An approval authorizes the requested deployment; it does not automatically grant access to corporate resources. The detailed approval workflow, Teams integration, cost estimation, and treatment of requests without a specified lifetime remain to be designed.
 
-## Scope and guardrails
+## Product boundaries
 
-- One supported profile, Python/FastAPI backend and React/TypeScript frontend. The employee does not choose the infrastructure.
-- No production deployment, arbitrary external data integration, import of arbitrary prototypes or multi-stack marketplace in the first pilot.
-- The backend, not the model or browser, owns authorization, quota reservation, provisioning, release decisions and audit.
-- Record what is real, simulated, blocked or not yet available. Never show mock issues or generated prose as actual GitHub or deployment status.
-- The reference video, partner design references and fictional test data are not customer-data approval. Do not collect sensitive or personal data in the local test.
+- Build Studio's monorepo contains the portal, platform, infrastructure definitions, and documentation. Each generated application is a separate repository.
+- Repository visibility and deployed-application access are separate decisions. The proof of concept assumes generated repositories are public; this does not make the portal conversation public or imply anonymous access to the deployed app.
+- Authentication is selected for each application's audience and risk. It is not assumed that every application uses one identity scheme or that a database alone provides suitable authentication.
+- A similar prior request is a signal for review, not proof that the request is a duplicate. Search failures must be visible rather than represented as successful results.
+- Instructions to an agent and checks stored in an application repository are not trusted enforcement controls.
+- Preview cleanup and persistent application retirement are separate operations.
 
-## Current evidence
+## Initial scope
 
-- **Working local proof:** multi-turn scope chat calls a real Azure Foundry model and returns structured output; the conversation is not persisted.
-- **Implemented, not live-integrated:** Entra token-verification API, browser sign-in implementation, starter, profile checks and a platform workflow draft. Actual Entra registrations, role assignments and independent organization enforcement remain unverified.
-- **Separate offline prototype:** browser-local history and sample keyword catalog in demo mode. They are not employee-scoped history, an organizational catalog or agent output.
-- **Missing:** durable history, transactional quotas, permission-aware search, repository/issue automation, a coding agent, isolated previews, notifications and approval/promotion.
+Start with a documented, reviewable workflow and a small set of approved profiles. Do not claim real repository creation, validation, or deployment until the corresponding integrations and controls have been implemented and verified.
 
-## Success measures
+## Decisions still required
 
-Measure completed challenge-to-preview flows, useful reuse suggestions, policy violations blocked, quota and preview enforcement, reviewer evidence completeness and user satisfaction. Report costs and elapsed time from measured telemetry rather than unverified estimates.
+Before implementation depends on them, record decisions for the portal stack, profile toolchains, identity and hosting configuration, data handling, GitHub enforcement, IT administrator authorization, exceptions, and cost limits. Classify each deployment according to its actual use; "published" does not automatically mean production.

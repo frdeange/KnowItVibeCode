@@ -1,54 +1,61 @@
-# Architecture and trust boundaries
+# Architecture
 
-This is the target architecture, not a statement that all services exist. The [roadmap](roadmap.md) distinguishes working components from proposed work.
+## System boundaries
 
-```mermaid
-flowchart LR
-  Employee[Employee] --> Portal[Portal SPA and API]
-  Entra[Microsoft Entra ID] --> Portal
-  Portal --> Database[(Portal database)]
-  Portal --> Catalog[Permission-aware app catalog]
-  Portal --> Scope[Scope assistant / Foundry model]
-  Portal --> Queue[Bounded work queue]
-  Queue --> Worker[Isolated coding worker]
-  Worker --> GitHub[GitHub App / private repo / issues / PR]
-  GitHub --> Checks[Independent platform checks]
-  Checks --> Registry[Validated image in ACR]
-  Registry --> Preview[Isolated, expiring preview]
-  Employee --> Preview
-  Reviewer[Independent reviewer] --> Approval[Approval and audit]
-  Registry --> Publisher[Restricted release publisher]
-  Approval --> Publisher
-  Publisher --> Demo[Separate corporate demo target]
+```text
+Employee / reviewer
+        |
+        v
+Portal (drafts, confirmation, status)
+        |
+        | confirmed brief only
+        v
+Trusted platform control plane
+  - profile and combination selection
+  - repository provisioning
+  - independent validation
+  - approval and deployment coordination
+        |
+        +------> Separate generated application repository
+        |
+        +------> Temporary preview app in the portal's Container Apps environment
+        |
+        +------> Separate persistent application environment
 ```
 
-## Responsibilities
+The diagram describes logical responsibilities, not a commitment to deploy each box as a separate service. Keep the portal, platform control plane, generated repositories, previews, and persistent applications as explicit trust and operational boundaries even if early implementations share infrastructure.
 
-| Component | Trust boundary / responsibility |
-|---|---|
-| Browser | Entra authorization-code + PKCE; holds no deployment credentials. The local access-code harness is a developer-only proof, not an enterprise identity system. |
-| Portal API | Validate Entra token, delegated scope and roles; own user authorization, privacy, quotas, duplicate gate, job dispatch, audit and state transitions. Treat model output as untrusted. |
-| Scope assistant | Foundry model call proposes questions and structured brief. No GitHub write, resource provisioning or approval tools. It cannot authorize itself to act. |
-| Coding worker | Candidate: isolated Copilot SDK worker with Foundry BYOK. This is a separate, unproven execution path, not the scope assistant or GitHub Copilot cloud agent. Verify SDK authentication, isolation, GitHub App access, linked PR and usage attribution before selecting it. |
-| GitHub | Source of truth for real repository, issues, PR and checks. A narrowly scoped GitHub App supplies short-lived, per-repo credentials. Portal projections consume authenticated webhooks with deduplication and reconciliation. |
-| Platform policy | Versioned profile, template and checks are controlled independently of each generated repo. Copied CI and `CODEOWNERS` alone are not a security boundary. |
-| Preview | Run an approved candidate image in constrained, isolated non-production infrastructure; no portal database credential, production secrets or privileged identity. Authenticate users, constrain egress/resources and expire automatically. Verify sandboxing against untrusted generated code. |
-| Publisher | Separate identity and deployment path. Enforce reviewer separation and authorization against exact immutable release inputs; approve and promote the same validated digest only. |
+## Trust and data flow
 
-## State and failure handling
+- Portal pages and APIs require an authenticated and authorized Microsoft Entra ID user. Draft conversation and unconfirmed content stay within the portal's authorized boundary.
+- Only the exact brief and artifacts reviewed and confirmed for publication may be sent to a generated repository.
+- The repository-creation identity is limited to the required GitHub operations. The conversational or coding agent does not receive deployment approval authority.
+- Profile selection is deterministic and constrained to reviewed, immutable revisions. Unsupported requests fail clearly or enter an explicit exception path.
+- Validation runs from a trusted platform-controlled source. Application-owned workflows, scripts, and agent instructions provide feedback but cannot authorize a merge or deployment by themselves.
+- Generated applications receive their own identities and explicitly approved bindings. They do not inherit portal credentials or production data access.
+- Previews run as separate container apps in the portal's Azure Container Apps environment. A shared environment is not a security boundary: verify workload isolation without sharing portal identities, secrets, or data access. Persistent deployments run in a separate environment. Preview expiry cannot delete or mutate a persistent deployment.
+- Audit events record decisions, profile revisions, approvals, and delivery outcomes without copying sensitive conversation content into logs.
 
-- Persist immutable employee identity, conversations, drafts, decisions, quota reservations, GitHub links, run state, artifact digest and audit events in the portal's own database. Define retention and privacy with the partner before employee data is collected.
-- Confirm scope and finish the duplicate decision **before** repository provisioning. Recheck before creation, make dispatch and webhook processing idempotent and avoid duplicate issues on retry.
-- Handle unavailable catalog, GitHub, model, quota and Azure services as explicit states. Never silently create work, assume no match, or show simulated results as live.
-- Keep secrets out of prompts, logs, source and issues. An agent's output, generated code and PR are untrusted; validate and authorize at independent boundaries.
-- Only a trusted build/release process receives deployment rights. Workers and generated apps cannot use the publisher identity or change independent checks.
+The first portal slice uses a public React SPA and a separate FastAPI resource registration. The API checks Entra v2 access tokens and pilot membership itself; absence or overage of group claims is denied. In Azure Container Apps, the frontend proxies same-origin API requests over HTTPS to the internal API. The API uses a managed identity for draft persistence in Fabric SQL. See [decision 0002](./decisions/0002-portal-pilot-stack-and-access.md) and [decision 0003](./decisions/0003-fabric-sql-database-for-portal-data.md).
 
-## Stack contract
+## Profile model
 
-`internal-web@1` is defined in [the platform profile](../platform/internal-web.json) and enforced by [the validator](../platform/check_profile.py). The starter pins Python 3.13.18, FastAPI 0.165.1, React 19.2.9, TypeScript 6.0.3, Node 24.23.0 and associated locks. A 3D library needs separate approval. PostgreSQL 17 and SQLAlchemy/Psycopg/Alembic are proposed for portal persistence, not yet implemented. Container Apps, ACR, Bicep and GitHub Actions are the intended delivery platform, subject to security and cost validation.
+Frontend and backend profiles are independently versioned and combined only through an explicit compatibility catalogue. A profile version groups its manifest, copyable template, local feedback checks, and conformance tests as one reviewed unit.
 
-## Security and operations
+The generated repository records the exact profile versions and source revisions used. Template tests copied to that repository are not the conformance suite and are not the trusted policy boundary. Profile updates are proposed and reviewed; they do not silently change existing applications.
 
-Use managed identity and Azure RBAC, federated GitHub Actions identities for trusted publishing, minimal per-job permissions, private networking where feasible, authenticated preview access and explicit egress restrictions. Separate portal, worker, preview and publication privileges. Scan dependencies, source secrets and final image; high/critical findings block unless an independently approved, expiring exception exists. Retain safe metadata, not prompts, tokens or sensitive payloads, in centralized telemetry.
+## Delivery lifecycle
 
-The Azure component list, resource-sharing contract and unvalidated decisions are in [azure-infrastructure.md](azure-infrastructure.md).
+Repository creation, pull-request validation, preview deployment, and persistent publication are separate state transitions. Each transition must have explicit authorization, observable failure, and safe retry behavior. Provisioning should be idempotent so a retry does not create duplicate repositories or resources.
+
+The preview lifecycle has a policy-defined expiry (24 hours by default for the proof of concept), with visible cleanup failures and retries. Persistent publication requires a separate approval, owner, operational expectations, and retirement path.
+
+## Persistent deployment approval
+
+An authorized IT administrator must approve a persistent deployment before it starts; this approval does not gate the temporary preview. The intended interaction is a Teams message card showing the project description, creator, estimated costs, requested lifetime or retirement date, and access to relevant project information, with actions to approve or reject. The detailed Teams integration and cost estimation remain open design decisions.
+
+The approval workflow must authenticate and authorize the person responding, record the decision, and allow deployment only after approval. Rejection must not start a persistent deployment. An AI agent may assist with preparing or explaining the request, but cannot make the approval decision. Approval does not itself grant access to corporate resources, which require their own authorization.
+
+## Implementation constraints
+
+Technology and product choices that affect trust boundaries, data residency, identity, cost, or enforcement require a documented decision. Do not infer the final architecture from the archived prototype or create service boundaries solely to match directory names.
